@@ -1,6 +1,6 @@
 package br.ufjf.rufood.model;
 
-import br.ufjf.rufood.model.enums.TipoDeUsuario;
+
 
 public abstract class Usuario {
     protected int id;
@@ -15,7 +15,7 @@ public abstract class Usuario {
         this.senha = senha;
     }
 
-    public abstract TipoDeUsuario getTipoDeUsuario();
+    
 
     public int getID() { return id; }
     public String getNome() { return nome; }
