@@ -48,14 +48,9 @@ public class Cliente extends Usuario {
     public double getSaldo() {
         return saldo;
     }
-    public void setCpf(String cpf) throws ValidacaoException{
-        if(ValidadorUtil.isCpfValido(cpf) == false){
-            throw new ValidacaoException("CPF inválido");
-        }
-        else{
-            this.cpf = cpf;
-        }
-    }
+
+    //sem setCPF
+
     @Override
     public void validar() throws ValidacaoException{
         super.validar();
