@@ -65,8 +65,8 @@ public class Pedido {
     }
 
     private static Endereco copiarEndereco(Endereco e) { 
-        // copia o endereço de 'e' e retorna novo endereço
-        return e;
+        Endereco prov = new Endereco(e.getLogradouro(), e.getX(), e.getY());
+        return prov;
     }
 
     private static String gerarCodigoEntrega() {
@@ -107,7 +107,9 @@ public class Pedido {
     }
 
     private void exigirSituacao(String situacaoEsperada, String mensagemDeErro) throws ValidacaoException {
-        // autoexplicativo
+        if (!situacao.equals(situacaoEsperada)) {
+            throw new ValidacaoException(mensagemDeErro);
+        }
     }
 
     public boolean isDisponivelParaEntrega() {
@@ -121,18 +123,23 @@ public class Pedido {
     }
 
     public double getSubtotal() {
-        // total do valor da lista
-        return 0.0;
+        double soma = 0;
+        for (Item item : itens) {
+            soma += item.getSubtotal();
+        }
+        return soma;
     }
 
     public double getValorTotal() {
-        // getSubtotal() - desconto + frete
-        return 0.0;
+        return getSubtotal() - desconto + frete;
     }
 
     public int getVolume() {
-        // volume = quantidade total de itens do pedido.
-        return 0;
+        int total = 0;
+        for (Item item : itens) {
+            total += item.getQuantidade();
+        }
+        return total;
     }
 
     public void validar() throws ValidacaoException {
