@@ -1,13 +1,19 @@
 package br.ufjf.rufood.model;
 
+import br.ufjf.rufood.model.interfaces.Avaliavel;
 import br.ufjf.rufood.service.ValidadorUtil;
 import br.ufjf.rufood.exceptions.ValidacaoException;
+import org.jetbrains.annotations.NotNull;
 
-public class Motoboy extends Usuario {
+import java.util.List;
+import java.util.ArrayList;
+
+public class Motoboy extends Usuario implements Avaliavel {
     private String cpf;
     private boolean disponivelPraEntrega = false;
     private double freteMinimo;
     private int volumeMaximoDaBag;
+    private List<Avaliacao> avaliacoes = new ArrayList<>();
 
     public Motoboy(String id, String nome, String email, String senha, Endereco endereco, String cpf, double freteMinimo, int volumeMaximoDaBag) {
         super(id, nome, email, senha, endereco);
@@ -65,8 +71,30 @@ public class Motoboy extends Usuario {
             throw new ValidacaoException("Volume maximo da mochila do motoboy invalido.");
         }
     }
+
     @Override
     public String tipoDeUsuario() {
         return tipo_motoboy;
+    }
+
+    @Override
+    public double calcularMediaDasNotas() {
+        if(avaliacoes.isEmpty()) {
+            return 0.0;
+        }
+        int somaNotas = 0;
+        for (Avaliacao avaliacao : avaliacoes) {
+            somaNotas += avaliacao.getNota();
+        }
+        return (double) somaNotas / avaliacoes.size();
+    }
+
+    @Override
+    public String getNomeComNota() {
+        double media = calcularMediaDasNotas();
+        if(media == 0.0) {
+            return this.nome + "(Cliente novo)";
+        }
+        return this.nome + " " + media;
     }
 }

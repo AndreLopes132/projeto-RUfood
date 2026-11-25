@@ -1,13 +1,18 @@
 package br.ufjf.rufood.model;
+import br.ufjf.rufood.model.interfaces.Avaliavel;
 import br.ufjf.rufood.service.ValidadorUtil;
 import br.ufjf.rufood.exceptions.ValidacaoException;
 
-public class Restaurante extends Usuario {
+import java.util.ArrayList;
+import java.util.List;
+
+public class Restaurante extends Usuario implements Avaliavel {
     private String cnpj;
     private String tipoComida;
     private String horarioDeFuncionamento;
     private boolean restauranteAberto = false;
     private int limitePedidos;
+    private List<Avaliacao> avaliacoes = new ArrayList<>();
 
     public Restaurante(String id, String nome, String email, String senha, Endereco endereco, String cnpj, String horarioDeFuncionamento, int limitePedidos, String
                        tipoDeComida) {
@@ -82,5 +87,26 @@ public class Restaurante extends Usuario {
     @Override
     public String tipoDeUsuario() {
         return tipo_restaurante;
+    }
+
+    @Override
+    public double calcularMediaDasNotas() {
+        if(avaliacoes.isEmpty()) {
+            return 0.0;
+        }
+        int somaNotas = 0;
+        for (Avaliacao avaliacao : avaliacoes) {
+            somaNotas += avaliacao.getNota();
+        }
+        return (double) somaNotas / avaliacoes.size();
+    }
+
+    @Override
+    public String getNomeComNota() {
+        double media = calcularMediaDasNotas();
+        if(media == 0.0) {
+            return this.nome + "(Cliente novo)";
+        }
+        return this.nome + " " + media;
     }
 }

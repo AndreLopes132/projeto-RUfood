@@ -15,7 +15,6 @@ public abstract class Usuario implements Identificavel, Validavel {
     public static String tipo_motoboy = "Motoboy";
     public static String tipo_restaurante = "Restaurante";
 
-
     protected Usuario(String id, String nome, String email, String senha, Endereco endereco) {
         this.id = id;
         this.nome = nome;
@@ -37,6 +36,7 @@ public abstract class Usuario implements Identificavel, Validavel {
         endereco.validar();
     }
 
+    @Override
     public String getID() { return id; }
     public String getNome() { return nome; }
     public String getEmail() { return email; }
