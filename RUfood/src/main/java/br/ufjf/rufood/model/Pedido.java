@@ -3,6 +3,7 @@ package br.ufjf.rufood.model;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import br.ufjf.rufood.exceptions.ValidacaoException;
 
@@ -70,8 +71,10 @@ public class Pedido {
     }
 
     private static String gerarCodigoEntrega() {
-        // gera um numero aleatorio
-        return "c";
+        Random random = new Random();
+        int num = random.nextInt(1000);
+        String texto = String.valueOf(num);
+        return texto;
     }
 
     public void adicionarItem(String nome, double precoUnitario, int quantidade) throws ValidacaoException {
@@ -83,11 +86,13 @@ public class Pedido {
     }
 
     public void aceitar() throws ValidacaoException {
-        // muda situacao do pedido pra aceito
+        exigirSituacao(AGUARDANDO_ACEITE, "Só é possível aceitar um pedido que está aguardando aceite.");
+        situacao = EM_PREPARO;
     }
 
     public void recusar() throws ValidacaoException {
-        // muda situacao do pedido pra recusado
+        exigirSituacao(AGUARDANDO_ACEITE, "Só é possível recusar um pedido que está aguardando aceite.");
+        situacao = RECUSADO;
     }
 
     public void atribuirMotoboy(Motoboy novoMotoboy) throws ValidacaoException {
@@ -95,11 +100,20 @@ public class Pedido {
     }
 
     public void iniciarEntrega() throws ValidacaoException {
-        // muda situacao do pedido pra em entrega
+        exigirSituacao(EM_PREPARO, "Só é possível iniciar a entrega de um pedido que está em preparo.");
+        if (motoboy == null) {
+            throw new ValidacaoException("Nenhum motoboy assumiu este pedido ainda.");
+        }
+        situacao = EM_ENTREGA;
     }
 
     public void encerrarEntrega(String codigoInformado) throws ValidacaoException {
-        // muda situacao do pedido pra entregue
+        exigirSituacao(EM_ENTREGA, "Só é possível encerrar a entrega de um pedido que já saiu do restaurante.");
+        if (codigoInformado == null || !codigoEntrega.equals(codigoInformado)) {
+            throw new ValidacaoException("Código de entrega incorreto.");
+        }
+        situacao = ENTREGUE;
+        dataEntrega = LocalDateTime.now();
     }
 
     public void darGorjeta(double valor) throws ValidacaoException {
