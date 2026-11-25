@@ -126,14 +126,24 @@ public class Pedido {
         }
     }
 
+    public boolean isEmPreparo(){
+        return situacao.equals("EM_PREPARO");
+    }
+
+    public boolean isAguardandoAceite(){
+        return situacao.equals("AGUARDANDO_ACEITE");
+    }
+
+    public boolean isEmEntrega(){
+        return situacao.equals("EM_ENTREGA");
+    }
+
     public boolean isDisponivelParaEntrega() {
-        // disponivel = aceito pelo restaurante e ainda sem motoboy
-        return true;
+        return isEmPreparo() && motoboy == null;
     }
 
     public boolean isEmAndamento() {
-        // se a situacao é aguardando aceite, em preparo ou em entrega
-        return true;
+        return isAguardandoAceite() || isEmPreparo() || isEmEntrega();
     }
 
     public double getSubtotal() {
@@ -157,7 +167,11 @@ public class Pedido {
     }
 
     public void validar() throws ValidacaoException {
-        // valida os endereços 
+        if (itens.isEmpty()) {
+            throw new ValidacaoException("O pedido deve ter pelo menos um item.");
+        }
+        enderecoRetirada.validar();
+        enderecoEntrega.validar();
     }
 
     @Override
