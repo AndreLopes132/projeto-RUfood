@@ -9,11 +9,11 @@ import br.ufjf.rufood.exceptions.ValidacaoException;
 
 public class Pedido {
 
-    private String AGUARDANDO_ACEITE = "Aguardando aceite.";
-    private String EM_PREPARO = "Em preparo.";
-    private String EM_ENTREGA = "Em entrega.";
-    private String ENTREGUE = "Entregue.";
-    private String RECUSADO = "Recusado.";
+    private final String AGUARDANDO_ACEITE = "Aguardando aceite.";
+    private final String EM_PREPARO = "Em preparo.";
+    private final String EM_ENTREGA = "Em entrega.";
+    private final String ENTREGUE = "Entregue.";
+    private final String RECUSADO = "Recusado.";
 
     private int id;
     private Cliente cliente;
