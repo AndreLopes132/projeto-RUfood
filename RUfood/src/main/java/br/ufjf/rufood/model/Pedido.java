@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Random;
 
 import br.ufjf.rufood.exceptions.ValidacaoException;
+import br.ufjf.rufood.service.ValidadorUtil;
 
 public class Pedido {
 
@@ -31,20 +32,20 @@ public class Pedido {
     private LocalDateTime dataHora;
     private LocalDateTime dataEntrega;
 
-    public int getID() { return id; }
-    public Cliente getCliente() { return cliente; }
-    public Restaurante getRestaurante() { return restaurante; }
-    public Motoboy getMotoboy() { return motoboy; }
-    public Endereco getEnderecoRetirada() { return enderecoRetirada; }
-    public Endereco getEnderecoEntrega() { return enderecoEntrega; }
-    public String getSituacao() { return situacao; }
-    public String getCodigoEntrega() { return codigoEntrega; }
-    public int getDistanciaKm() { return distanciaKm; }
-    public double getFrete() { return frete; }
-    public double getDesconto() { return desconto; }
-    public double getGorjeta() { return gorjeta; }
-    public LocalDateTime getDataHora() { return dataHora; }
-    public LocalDateTime getDataEntrega() { return dataEntrega; }
+    public int getID()                      { return id; }
+    public Cliente getCliente()             { return cliente; }
+    public Restaurante getRestaurante()     { return restaurante; }
+    public Motoboy getMotoboy()             { return motoboy; }
+    public Endereco getEnderecoRetirada()   { return enderecoRetirada; }
+    public Endereco getEnderecoEntrega()    { return enderecoEntrega; }
+    public String getSituacao()             { return situacao; }
+    public String getCodigoEntrega()        { return codigoEntrega; }
+    public int getDistanciaKm()             { return distanciaKm; }
+    public double getFrete()                { return frete; }
+    public double getDesconto()             { return desconto; }
+    public double getGorjeta()              { return gorjeta; }
+    public LocalDateTime getDataHora()      { return dataHora; }
+    public LocalDateTime getDataEntrega()   { return dataEntrega; }
 
     public Pedido(int i, Cliente c, Restaurante r, Endereco eRetirada, Endereco eEntrega) {
         
@@ -78,11 +79,35 @@ public class Pedido {
     }
 
     public void adicionarItem(String nome, double precoUnitario, int quantidade) throws ValidacaoException {
-        // adiciona item na lista
+        
+        exigirSituacao(AGUARDANDO_ACEITE, "Não é possível alterar os itens de um pedido que já foi aceito ou encerrado.");
+        
+        ValidadorUtil.validarTextoObrigatorio(nome, "Nome do item");
+        
+        if (precoUnitario <= 0) {
+            throw new ValidacaoException("O preço do item deve ser positivo.");
+        }
+        
+        if (quantidade <= 0) {
+            throw new ValidacaoException("A quantidade do item deve ser positiva.");
+        }
+        
+        itens.add(new Item(nome, precoUnitario, quantidade));
     }
 
     public void aplicarDesconto(double valor) throws ValidacaoException {
-        // autoexplicativo
+        
+        exigirSituacao(AGUARDANDO_ACEITE, "Não é possível aplicar desconto em um pedido que já foi aceito ou encerrado.");
+        
+        if (valor < 0) {
+            throw new ValidacaoException("O desconto não pode ser negativo.");
+        }
+        
+        if (valor > getSubtotal()) {
+            throw new ValidacaoException("O desconto não pode ser maior que o valor dos itens.");
+        }
+        
+        this.desconto = valor;
     }
 
     public void aceitar() throws ValidacaoException {
@@ -96,7 +121,19 @@ public class Pedido {
     }
 
     public void atribuirMotoboy(Motoboy novoMotoboy) throws ValidacaoException {
-        // autoexplicativo
+        
+        if (novoMotoboy == null) {
+            throw new IllegalArgumentException("O motoboy não pode ser nulo.");
+        }
+        
+        exigirSituacao(EM_PREPARO, "Só é possível assumir pedidos que já foram aceitos pelo restaurante.");
+        
+        if (motoboy != null) {
+            throw new ValidacaoException("Este pedido já foi assumido por um motoboy.");
+        }
+
+        this.motoboy = novoMotoboy;
+
     }
 
     public void iniciarEntrega() throws ValidacaoException {
@@ -117,7 +154,18 @@ public class Pedido {
     }
 
     public void darGorjeta(double valor) throws ValidacaoException {
-        // autoexplicativo
+        
+        exigirSituacao(ENTREGUE, "A gorjeta só pode ser dada depois que o pedido for entregue.");
+        
+        if (valor <= 0) {
+            throw new ValidacaoException("O valor da gorjeta deve ser positivo.");
+        }
+        
+        if (gorjeta > 0) {
+            throw new ValidacaoException("A gorjeta deste pedido já foi dada.");
+        }
+
+        this.gorjeta = valor;
     }
 
     private void exigirSituacao(String situacaoEsperada, String mensagemDeErro) throws ValidacaoException {
