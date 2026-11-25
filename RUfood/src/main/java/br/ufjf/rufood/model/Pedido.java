@@ -10,6 +10,7 @@ import br.ufjf.rufood.service.ValidadorUtil;
 
 public class Pedido {
 
+    // sao final pq n vao mudar nunca
     private final String AGUARDANDO_ACEITE = "Aguardando aceite.";
     private final String EM_PREPARO = "Em preparo.";
     private final String EM_ENTREGA = "Em entrega.";
@@ -73,8 +74,8 @@ public class Pedido {
 
     private static String gerarCodigoEntrega() {
         Random random = new Random();
-        int num = random.nextInt(1000);
-        String texto = String.valueOf(num);
+        int num = random.nextInt(1000); // gera um numero de 0 a 1000 
+        String texto = String.valueOf(num); // passa o numero pra string
         return texto;
     }
 
