@@ -116,6 +116,50 @@ public class Restaurante extends Usuario implements Avaliavel {
         return new ArrayList<>(cardapio);
     }
 
+    // Edita os dados de um item que já está no cardápio.
+    // Primeiro valida tudo usando um item temporário, assim o item só muda se todos os dados estiverem certos.
+    public void editarItemCardapio(String idItem, String nome, String descricao, double preco, String secao) throws ValidacaoException {
+        ItemCardapio item = buscarItemCardapio(idItem);
+        new ItemCardapio(idItem, nome, descricao, preco, secao).validar();
+        item.setNome(nome);
+        item.setDescricao(descricao);
+        item.setPreco(preco);
+        item.setSecao(secao);
+    }
+
+    // Devolve só os itens de uma seção (ex.: "Combos", "Sobremesas").
+    public List<ItemCardapio> getItensDaSecao(String secao) {
+        List<ItemCardapio> resultado = new ArrayList<>();
+        for (ItemCardapio item : cardapio) {
+            if (item.getSecao().equalsIgnoreCase(secao)) {
+                resultado.add(item);
+            }
+        }
+        return resultado;
+    }
+
+    // Devolve os pratos do dia, que aparecem em destaque para o Cliente.
+    public List<ItemCardapio> getPratosDoDia() {
+        List<ItemCardapio> resultado = new ArrayList<>();
+        for (ItemCardapio item : cardapio) {
+            if (item.isEhPratoDoDia()) {
+                resultado.add(item);
+            }
+        }
+        return resultado;
+    }
+
+    // Devolve só os itens disponíveis para compra (os únicos que o Cliente pode pôr no pedido).
+    public List<ItemCardapio> getItensDisponiveis() {
+        List<ItemCardapio> resultado = new ArrayList<>();
+        for (ItemCardapio item : cardapio) {
+            if (item.isItemDisponivel()) {
+                resultado.add(item);
+            }
+        }
+        return resultado;
+    }
+
     @Override
     public void validar() throws ValidacaoException{
         super.validar();
