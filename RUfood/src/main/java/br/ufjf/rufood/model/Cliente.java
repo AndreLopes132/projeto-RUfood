@@ -4,6 +4,7 @@
 // Lucas Grassano Dias Gonçalves - 202535026
 
 package br.ufjf.rufood.model;
+import br.ufjf.rufood.exceptions.SaldoInsuficienteException;
 import br.ufjf.rufood.exceptions.ValidacaoException;
 import br.ufjf.rufood.service.ValidadorUtil;
 
@@ -26,13 +27,13 @@ public class Cliente extends Usuario {
     public boolean temSaldo(double valor){
         return saldo>=valor;
     }
-    public void pagar(double valor) throws ValidacaoException{
+    public void pagar(double valor) throws ValidacaoException, SaldoInsuficienteException{
         //coloquei dois If's pra que dê dois erros diferentes dependendo da exceção que for ativada
         if(valor<=0){
             throw new ValidacaoException("Tentativa de pagar um valor menor ou igual a zero.");
         }
         else if(temSaldo(valor)==false){
-            throw new ValidacaoException("O saldo do usuario e insuficiente.");
+            throw new SaldoInsuficienteException("O saldo é insuficiente. O saldo atual é " + this.saldo);
         }
         else{
             saldo-=valor;

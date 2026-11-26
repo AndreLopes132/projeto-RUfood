@@ -1,0 +1,7 @@
+package br.ufjf.rufood.exceptions;
+
+public class SaldoInsuficienteException extends Exception {
+    public SaldoInsuficienteException(String message) {
+        super(message);
+    }
+}

@@ -1,16 +1,11 @@
-// Abel Gomes da Silva - 202535040
-// André Silva Lopes - 202576022
-// Artur Barcelos Damasceno - 202576038
-// Lucas Grassano Dias Gonçalves - 202535026
-
 package br.ufjf.rufood.model;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import br.ufjf.rufood.exceptions.ValidacaoException;
 import br.ufjf.rufood.model.interfaces.Avaliavel;
 import br.ufjf.rufood.service.ValidadorUtil;
+import br.ufjf.rufood.exceptions.ValidacaoException;
+
+import java.util.List;
+import java.util.ArrayList;
 
 public class Motoboy extends Usuario implements Avaliavel {
     private String cpf;
