@@ -1,10 +1,10 @@
 package br.ufjf.rufood.model;
-import br.ufjf.rufood.model.interfaces.Avaliavel;
-import br.ufjf.rufood.service.ValidadorUtil;
-import br.ufjf.rufood.exceptions.ValidacaoException;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import br.ufjf.rufood.exceptions.ValidacaoException;
+import br.ufjf.rufood.model.interfaces.Avaliavel;
+import br.ufjf.rufood.service.ValidadorUtil;
 
 public class Restaurante extends Usuario implements Avaliavel {
     private String cnpj;
@@ -105,8 +105,8 @@ public class Restaurante extends Usuario implements Avaliavel {
     public String getNomeComNota() {
         double media = calcularMediaDasNotas();
         if(media == 0.0) {
-            return this.nome + "(Cliente novo)";
+            return this.getNome() + "(Cliente novo)";
         }
-        return this.nome + " " + media;
+        return this.getNome() + " " + media;
     }
 }

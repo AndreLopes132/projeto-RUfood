@@ -92,8 +92,8 @@ public class Motoboy extends Usuario implements Avaliavel {
     public String getNomeComNota() {
         double media = calcularMediaDasNotas();
         if(media == 0.0) {
-            return this.nome + "(Cliente novo)";
+            return this.getNome() + "(Cliente novo)";
         }
-        return this.nome + " " + media;
+        return this.getNome() + " " + media;
     }
 }

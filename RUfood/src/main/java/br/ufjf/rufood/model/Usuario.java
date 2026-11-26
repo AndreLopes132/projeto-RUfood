@@ -6,16 +6,16 @@ import br.ufjf.rufood.model.interfaces.Validavel;
 import br.ufjf.rufood.service.ValidadorUtil;
 
 public abstract class Usuario implements Identificavel, Validavel {
-    protected String id;
-    protected String nome;
-    protected String email;
-    protected String senha;
-    protected Endereco endereco;
+    private String id;
+    private String nome;
+    private String email;
+    private String senha;
+    private Endereco endereco;
     public static String tipo_cliente = "Cliente";
     public static String tipo_motoboy = "Motoboy";
     public static String tipo_restaurante = "Restaurante";
 
-    protected Usuario(String id, String nome, String email, String senha, Endereco endereco) {
+    public Usuario(String id, String nome, String email, String senha, Endereco endereco) {
         this.id = id;
         this.nome = nome;
         this.email = email;
@@ -41,9 +41,11 @@ public abstract class Usuario implements Identificavel, Validavel {
     public String getNome() { return nome; }
     public String getEmail() { return email; }
     public String getSenha() { return senha; }
+    public Endereco getEndereco() { return endereco; } 
 
     public void setID(String novoID) { this.id = novoID; }
     public void setNome(String novoNome) { this.nome = novoNome; }
     public void setEmail(String novoEmail) { this.email = novoEmail; }
     public void setSenha(String novaSenha) { this.senha = novaSenha; }
+    public void setEndereco(Endereco novoEndereco) { this.endereco = novoEndereco; }
 }
