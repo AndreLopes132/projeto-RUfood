@@ -1,12 +1,11 @@
 package br.ufjf.rufood.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import br.ufjf.rufood.exceptions.ValidacaoException;
 import br.ufjf.rufood.model.interfaces.Avaliavel;
 import br.ufjf.rufood.service.ValidadorUtil;
-import br.ufjf.rufood.exceptions.ValidacaoException;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
-import java.util.ArrayList;
 
 public class Motoboy extends Usuario implements Avaliavel {
     private String cpf;
