@@ -50,7 +50,7 @@ public class Pedido {
 
     public Pedido(int i, Cliente c, Restaurante r, Endereco eRetirada, Endereco eEntrega) {
         
-        if (cliente == null || restaurante == null || enderecoRetirada == null || enderecoEntrega == null) {
+        if (c == null || r == null || eRetirada == null || eEntrega == null) {
             throw new IllegalArgumentException("Cliente, restaurante e endereços não podem ser nulos.");
         }
 
@@ -176,15 +176,15 @@ public class Pedido {
     }
 
     public boolean isEmPreparo(){
-        return situacao.equals("EM_PREPARO");
+        return situacao.equals(EM_PREPARO);
     }
 
     public boolean isAguardandoAceite(){
-        return situacao.equals("AGUARDANDO_ACEITE");
+        return situacao.equals(AGUARDANDO_ACEITE);
     }
 
     public boolean isEmEntrega(){
-        return situacao.equals("EM_ENTREGA");
+        return situacao.equals(EM_ENTREGA);
     }
 
     public boolean isDisponivelParaEntrega() {
