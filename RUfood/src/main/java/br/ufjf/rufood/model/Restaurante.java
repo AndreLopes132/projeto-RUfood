@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.ufjf.rufood.exceptions.ValidacaoException;
+import br.ufjf.rufood.model.cupom.Cupom;
 import br.ufjf.rufood.model.interfaces.Avaliavel;
 import br.ufjf.rufood.service.ValidadorUtil;
 
@@ -18,9 +19,11 @@ public class Restaurante extends Usuario implements Avaliavel {
     private boolean restauranteAberto = false;
     private int limitePedidos;
     private List<Avaliacao> avaliacoes = new ArrayList<>();
+    private List<ItemCardapio> cardapio = new ArrayList<>(); // itens vendidos pelo restaurante
+    private List<Cupom> cupons = new ArrayList<>(); // cupons de desconto criados pelo restaurante
 
     public Restaurante(String id, String nome, String email, String senha, Endereco endereco, String cnpj, String horarioDeFuncionamento, int limitePedidos, String
-                       tipoDeComida) {
+            tipoDeComida) {
         super(id, nome, email, senha, endereco);
         this.cnpj = cnpj;
         this.horarioDeFuncionamento = horarioDeFuncionamento;
@@ -75,6 +78,122 @@ public class Restaurante extends Usuario implements Avaliavel {
     public void setHorarioDeFuncionamento(String horario) throws ValidacaoException{
         ValidadorUtil.validarTextoObrigatorio(horario, "Horario de funcionamento do restaurante");
         this.horarioDeFuncionamento = horario;
+    }
+
+    // ===================== CARDÁPIO =====================
+
+    // Cadastra um item novo no cardápio.
+    // Valida os dados do item e não deixa cadastrar dois itens com o mesmo id.
+    public void adicionarItemCardapio(ItemCardapio item) throws ValidacaoException {
+        if (item == null) {
+            throw new ValidacaoException("Item do cardapio invalido.");
+        }
+        item.validar();
+        for (ItemCardapio existente : cardapio) {
+            if (existente.getID().equals(item.getID())) {
+                throw new ValidacaoException("Ja existe um item com o id " + item.getID() + " no cardapio.");
+            }
+        }
+        cardapio.add(item);
+    }
+
+    // Procura um item pelo id. Se não achar, lança exceção.
+    public ItemCardapio buscarItemCardapio(String idItem) throws ValidacaoException {
+        for (ItemCardapio item : cardapio) {
+            if (item.getID().equals(idItem)) {
+                return item;
+            }
+        }
+        throw new ValidacaoException("Item nao encontrado no cardapio.");
+    }
+
+    // Remove um item do cardápio pelo id.
+    public void removerItemCardapio(String idItem) throws ValidacaoException {
+        ItemCardapio item = buscarItemCardapio(idItem);
+        cardapio.remove(item);
+    }
+
+    // Devolve uma cópia da lista, para ninguém de fora mexer no cardápio sem passar pelos métodos acima.
+    public List<ItemCardapio> getCardapio() {
+        return new ArrayList<>(cardapio);
+    }
+
+    // Edita os dados de um item que já está no cardápio.
+    // Primeiro valida tudo usando um item temporário, assim o item só muda se todos os dados estiverem certos.
+    public void editarItemCardapio(String idItem, String nome, String descricao, double preco, String secao) throws ValidacaoException {
+        ItemCardapio item = buscarItemCardapio(idItem);
+        new ItemCardapio(idItem, nome, descricao, preco, secao).validar();
+        item.setNome(nome);
+        item.setDescricao(descricao);
+        item.setPreco(preco);
+        item.setSecao(secao);
+    }
+
+    // Devolve só os itens de uma seção (ex.: "Combos", "Sobremesas").
+    public List<ItemCardapio> getItensDaSecao(String secao) {
+        List<ItemCardapio> resultado = new ArrayList<>();
+        for (ItemCardapio item : cardapio) {
+            if (item.getSecao().equalsIgnoreCase(secao)) {
+                resultado.add(item);
+            }
+        }
+        return resultado;
+    }
+
+    // Devolve os pratos do dia, que aparecem em destaque para o Cliente.
+    public List<ItemCardapio> getPratosDoDia() {
+        List<ItemCardapio> resultado = new ArrayList<>();
+        for (ItemCardapio item : cardapio) {
+            if (item.isEhPratoDoDia()) {
+                resultado.add(item);
+            }
+        }
+        return resultado;
+    }
+
+    // Devolve só os itens disponíveis para compra (os únicos que o Cliente pode pôr no pedido).
+    public List<ItemCardapio> getItensDisponiveis() {
+        List<ItemCardapio> resultado = new ArrayList<>();
+        for (ItemCardapio item : cardapio) {
+            if (item.isItemDisponivel()) {
+                resultado.add(item);
+            }
+        }
+        return resultado;
+    }
+
+    // ===================== CUPONS =====================
+
+    // Cadastra um cupom criado pelo restaurante.
+    // O cupom precisa ser válido, ser deste restaurante e ter um código que ainda não existe.
+    public void adicionarCupom(Cupom cupom) throws ValidacaoException {
+        if (cupom == null) {
+            throw new ValidacaoException("Cupom invalido.");
+        }
+        cupom.validar();
+        if (!cupom.getIdRestaurante().equals(getID())) {
+            throw new ValidacaoException("O cupom deve ser criado para este restaurante.");
+        }
+        for (Cupom existente : cupons) {
+            if (existente.getCodigo().equalsIgnoreCase(cupom.getCodigo())) {
+                throw new ValidacaoException("Ja existe um cupom com o codigo " + cupom.getCodigo() + ".");
+            }
+        }
+        cupons.add(cupom);
+    }
+
+    // Procura um cupom pelo código que o Cliente digitou (sem diferenciar maiúsculas e minúsculas).
+    public Cupom buscarCupom(String codigo) throws ValidacaoException {
+        for (Cupom cupom : cupons) {
+            if (cupom.getCodigo().equalsIgnoreCase(codigo)) {
+                return cupom;
+            }
+        }
+        throw new ValidacaoException("Cupom nao encontrado.");
+    }
+
+    public List<Cupom> getCupons() {
+        return new ArrayList<>(cupons);
     }
 
     @Override
