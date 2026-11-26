@@ -5,12 +5,14 @@
 
 package br.ufjf.rufood.model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 import br.ufjf.rufood.exceptions.ValidacaoException;
+import br.ufjf.rufood.model.cupom.Cupom;
 import br.ufjf.rufood.service.ValidadorUtil;
 
 public class Pedido {
@@ -25,7 +27,7 @@ public class Pedido {
     private int id;
     private Cliente cliente;
     private Restaurante restaurante;
-    private Motoboy motoboy; 
+    private Motoboy motoboy;
     private Endereco enderecoRetirada;
     private Endereco enderecoEntrega;
     private List<Item> itens;
@@ -34,6 +36,7 @@ public class Pedido {
     private int distanciaKm;
     private double frete;
     private double desconto;
+    private Cupom cupom; // cupom usado no pedido (pode ser null)
     private double gorjeta;
     private LocalDateTime dataHora;
     private LocalDateTime dataEntrega;
@@ -49,12 +52,13 @@ public class Pedido {
     public int getDistanciaKm()             { return distanciaKm; }
     public double getFrete()                { return frete; }
     public double getDesconto()             { return desconto; }
+    public Cupom getCupom()                 { return cupom; }
     public double getGorjeta()              { return gorjeta; }
     public LocalDateTime getDataHora()      { return dataHora; }
     public LocalDateTime getDataEntrega()   { return dataEntrega; }
 
     public Pedido(int i, Cliente c, Restaurante r, Endereco eRetirada, Endereco eEntrega) {
-        
+
         if (c == null || r == null || eRetirada == null || eEntrega == null) {
             throw new IllegalArgumentException("Cliente, restaurante e endereços não podem ser nulos.");
         }
@@ -72,48 +76,61 @@ public class Pedido {
         this.dataHora = LocalDateTime.now();
     }
 
-    private static Endereco copiarEndereco(Endereco e) { 
+    private static Endereco copiarEndereco(Endereco e) {
         Endereco prov = new Endereco(e.getLogradouro(), e.getX(), e.getY());
         return prov;
     }
 
     private static String gerarCodigoEntrega() {
         Random random = new Random();
-        int num = random.nextInt(1000); // gera um numero de 0 a 1000 
+        int num = random.nextInt(1000); // gera um numero de 0 a 1000
         String texto = String.valueOf(num); // passa o numero pra string
         return texto;
     }
 
     public void adicionarItem(String nome, double precoUnitario, int quantidade) throws ValidacaoException {
-        
+
         exigirSituacao(AGUARDANDO_ACEITE, "Não é possível alterar os itens de um pedido que já foi aceito ou encerrado.");
-        
+
         ValidadorUtil.validarTextoObrigatorio(nome, "Nome do item");
-        
+
         if (precoUnitario <= 0) {
             throw new ValidacaoException("O preço do item deve ser positivo.");
         }
-        
+
         if (quantidade <= 0) {
             throw new ValidacaoException("A quantidade do item deve ser positiva.");
         }
-        
+
         itens.add(new Item(nome, precoUnitario, quantidade));
     }
 
     public void aplicarDesconto(double valor) throws ValidacaoException {
-        
+
         exigirSituacao(AGUARDANDO_ACEITE, "Não é possível aplicar desconto em um pedido que já foi aceito ou encerrado.");
-        
+
         if (valor < 0) {
             throw new ValidacaoException("O desconto não pode ser negativo.");
         }
-        
+
         if (valor > getSubtotal()) {
             throw new ValidacaoException("O desconto não pode ser maior que o valor dos itens.");
         }
-        
+
         this.desconto = valor;
+    }
+
+    // Aplica um cupom ao pedido. O cupom decide quanto vale o desconto (polimorfismo):
+    // pode ser um CupomValorFixo ou um CupomPercentual, e o Pedido não precisa saber qual.
+    public void aplicarCupom(Cupom cupom) throws ValidacaoException {
+        if (cupom == null) {
+            throw new ValidacaoException("Cupom inválido.");
+        }
+        if (!cupom.podeSerUsado(restaurante.getID(), LocalDate.now())) {
+            throw new ValidacaoException("Cupom expirado ou não pertence a este restaurante.");
+        }
+        aplicarDesconto(cupom.calcularDesconto(getSubtotal()));
+        this.cupom = cupom;
     }
 
     public void aceitar() throws ValidacaoException {
@@ -127,13 +144,13 @@ public class Pedido {
     }
 
     public void atribuirMotoboy(Motoboy novoMotoboy) throws ValidacaoException {
-        
+
         if (novoMotoboy == null) {
             throw new IllegalArgumentException("O motoboy não pode ser nulo.");
         }
-        
+
         exigirSituacao(EM_PREPARO, "Só é possível assumir pedidos que já foram aceitos pelo restaurante.");
-        
+
         if (motoboy != null) {
             throw new ValidacaoException("Este pedido já foi assumido por um motoboy.");
         }
@@ -160,13 +177,13 @@ public class Pedido {
     }
 
     public void darGorjeta(double valor) throws ValidacaoException {
-        
+
         exigirSituacao(ENTREGUE, "A gorjeta só pode ser dada depois que o pedido for entregue.");
-        
+
         if (valor <= 0) {
             throw new ValidacaoException("O valor da gorjeta deve ser positivo.");
         }
-        
+
         if (gorjeta > 0) {
             throw new ValidacaoException("A gorjeta deste pedido já foi dada.");
         }
