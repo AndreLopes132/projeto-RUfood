@@ -1,7 +1,9 @@
-package br.ufjf.rufood.model.interfaces;
+// Abel Gomes da Silva - 202535040
+// André Silva Lopes - 202576022
+// Artur Barcelos Damasceno - 202576038
+// Lucas Grassano Dias Gonçalves - 202535026
 
-import br.ufjf.rufood.model.Avaliacao;
-import java.util.List;
+package br.ufjf.rufood.model.interfaces;
 
 public interface Avaliavel {
     public double calcularMediaDasNotas();
