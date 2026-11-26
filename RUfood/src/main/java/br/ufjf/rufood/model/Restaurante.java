@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.ufjf.rufood.exceptions.ValidacaoException;
+import br.ufjf.rufood.model.cupom.Cupom;
 import br.ufjf.rufood.model.interfaces.Avaliavel;
 import br.ufjf.rufood.service.ValidadorUtil;
 
@@ -19,6 +20,7 @@ public class Restaurante extends Usuario implements Avaliavel {
     private int limitePedidos;
     private List<Avaliacao> avaliacoes = new ArrayList<>();
     private List<ItemCardapio> cardapio = new ArrayList<>(); // itens vendidos pelo restaurante
+    private List<Cupom> cupons = new ArrayList<>(); // cupons de desconto criados pelo restaurante
 
     public Restaurante(String id, String nome, String email, String senha, Endereco endereco, String cnpj, String horarioDeFuncionamento, int limitePedidos, String
             tipoDeComida) {
@@ -158,6 +160,40 @@ public class Restaurante extends Usuario implements Avaliavel {
             }
         }
         return resultado;
+    }
+
+    // ===================== CUPONS =====================
+
+    // Cadastra um cupom criado pelo restaurante.
+    // O cupom precisa ser válido, ser deste restaurante e ter um código que ainda não existe.
+    public void adicionarCupom(Cupom cupom) throws ValidacaoException {
+        if (cupom == null) {
+            throw new ValidacaoException("Cupom invalido.");
+        }
+        cupom.validar();
+        if (!cupom.getIdRestaurante().equals(getID())) {
+            throw new ValidacaoException("O cupom deve ser criado para este restaurante.");
+        }
+        for (Cupom existente : cupons) {
+            if (existente.getCodigo().equalsIgnoreCase(cupom.getCodigo())) {
+                throw new ValidacaoException("Ja existe um cupom com o codigo " + cupom.getCodigo() + ".");
+            }
+        }
+        cupons.add(cupom);
+    }
+
+    // Procura um cupom pelo código que o Cliente digitou (sem diferenciar maiúsculas e minúsculas).
+    public Cupom buscarCupom(String codigo) throws ValidacaoException {
+        for (Cupom cupom : cupons) {
+            if (cupom.getCodigo().equalsIgnoreCase(codigo)) {
+                return cupom;
+            }
+        }
+        throw new ValidacaoException("Cupom nao encontrado.");
+    }
+
+    public List<Cupom> getCupons() {
+        return new ArrayList<>(cupons);
     }
 
     @Override
