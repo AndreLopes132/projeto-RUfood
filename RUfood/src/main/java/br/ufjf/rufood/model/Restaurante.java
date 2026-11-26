@@ -18,9 +18,10 @@ public class Restaurante extends Usuario implements Avaliavel {
     private boolean restauranteAberto = false;
     private int limitePedidos;
     private List<Avaliacao> avaliacoes = new ArrayList<>();
+    private List<ItemCardapio> cardapio = new ArrayList<>(); // itens vendidos pelo restaurante
 
     public Restaurante(String id, String nome, String email, String senha, Endereco endereco, String cnpj, String horarioDeFuncionamento, int limitePedidos, String
-                       tipoDeComida) {
+            tipoDeComida) {
         super(id, nome, email, senha, endereco);
         this.cnpj = cnpj;
         this.horarioDeFuncionamento = horarioDeFuncionamento;
@@ -75,6 +76,44 @@ public class Restaurante extends Usuario implements Avaliavel {
     public void setHorarioDeFuncionamento(String horario) throws ValidacaoException{
         ValidadorUtil.validarTextoObrigatorio(horario, "Horario de funcionamento do restaurante");
         this.horarioDeFuncionamento = horario;
+    }
+
+    // ===================== CARDÁPIO =====================
+
+    // Cadastra um item novo no cardápio.
+    // Valida os dados do item e não deixa cadastrar dois itens com o mesmo id.
+    public void adicionarItemCardapio(ItemCardapio item) throws ValidacaoException {
+        if (item == null) {
+            throw new ValidacaoException("Item do cardapio invalido.");
+        }
+        item.validar();
+        for (ItemCardapio existente : cardapio) {
+            if (existente.getID().equals(item.getID())) {
+                throw new ValidacaoException("Ja existe um item com o id " + item.getID() + " no cardapio.");
+            }
+        }
+        cardapio.add(item);
+    }
+
+    // Procura um item pelo id. Se não achar, lança exceção.
+    public ItemCardapio buscarItemCardapio(String idItem) throws ValidacaoException {
+        for (ItemCardapio item : cardapio) {
+            if (item.getID().equals(idItem)) {
+                return item;
+            }
+        }
+        throw new ValidacaoException("Item nao encontrado no cardapio.");
+    }
+
+    // Remove um item do cardápio pelo id.
+    public void removerItemCardapio(String idItem) throws ValidacaoException {
+        ItemCardapio item = buscarItemCardapio(idItem);
+        cardapio.remove(item);
+    }
+
+    // Devolve uma cópia da lista, para ninguém de fora mexer no cardápio sem passar pelos métodos acima.
+    public List<ItemCardapio> getCardapio() {
+        return new ArrayList<>(cardapio);
     }
 
     @Override
