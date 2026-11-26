@@ -245,6 +245,22 @@ public class Pedido {
         enderecoEntrega.validar();
     }
 
+    // Monta o resumo que o Cliente vê antes de confirmar o pedido:
+    // itens, desconto, frete e total, cada um em uma linha.
+    public String gerarResumo() {
+        String resumo = "Pedido #" + id + " - " + restaurante.getNome() + "\n";
+        for (Item item : itens) {
+            resumo += String.format("  %s ...... R$ %.2f%n", item, item.getSubtotal());
+        }
+        resumo += String.format("Itens: R$ %.2f%n", getSubtotal());
+        if (cupom != null) {
+            resumo += String.format("Desconto (%s): - R$ %.2f%n", cupom.getCodigo(), desconto);
+        }
+        resumo += String.format("Frete (%d km): R$ %.2f%n", distanciaKm, frete);
+        resumo += String.format("TOTAL: R$ %.2f", getValorTotal());
+        return resumo;
+    }
+
     @Override
     public String toString() {
         return "Pedido #" + id + " - " + restaurante.getNome() + " - " + situacao;
