@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import br.ufjf.rufood.exceptions.SaldoInsuficienteException;
 import br.ufjf.rufood.exceptions.ValidacaoException;
 import br.ufjf.rufood.model.cupom.Cupom;
 import br.ufjf.rufood.service.ValidadorUtil;
@@ -24,7 +25,7 @@ public class Pedido {
     private final String ENTREGUE = "Entregue.";
     private final String RECUSADO = "Recusado.";
 
-    private int id;
+    private String id;
     private Cliente cliente;
     private Restaurante restaurante;
     private Motoboy motoboy;
@@ -38,26 +39,75 @@ public class Pedido {
     private double desconto;
     private Cupom cupom; // cupom usado no pedido (pode ser null)
     private double gorjeta;
+    private boolean confirmado; // vira true quando o Cliente confirma e paga o pedido
     private LocalDateTime dataHora;
     private LocalDateTime dataEntrega;
 
-    public int getID()                      { return id; }
-    public Cliente getCliente()             { return cliente; }
-    public Restaurante getRestaurante()     { return restaurante; }
-    public Motoboy getMotoboy()             { return motoboy; }
-    public Endereco getEnderecoRetirada()   { return enderecoRetirada; }
-    public Endereco getEnderecoEntrega()    { return enderecoEntrega; }
-    public String getSituacao()             { return situacao; }
-    public String getCodigoEntrega()        { return codigoEntrega; }
-    public int getDistanciaKm()             { return distanciaKm; }
-    public double getFrete()                { return frete; }
-    public double getDesconto()             { return desconto; }
-    public Cupom getCupom()                 { return cupom; }
-    public double getGorjeta()              { return gorjeta; }
-    public LocalDateTime getDataHora()      { return dataHora; }
-    public LocalDateTime getDataEntrega()   { return dataEntrega; }
+    public String getID() {
+        return id;
+    }
 
-    public Pedido(int i, Cliente c, Restaurante r, Endereco eRetirada, Endereco eEntrega) {
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public Restaurante getRestaurante() {
+        return restaurante;
+    }
+
+    public Motoboy getMotoboy() {
+        return motoboy;
+    }
+
+    public Endereco getEnderecoRetirada() {
+        return enderecoRetirada;
+    }
+
+    public Endereco getEnderecoEntrega() {
+        return enderecoEntrega;
+    }
+
+    public String getSituacao() {
+        return situacao;
+    }
+
+    public String getCodigoEntrega() {
+        return codigoEntrega;
+    }
+
+    public int getDistanciaKm() {
+        return distanciaKm;
+    }
+
+    public double getFrete() {
+        return frete;
+    }
+
+    public double getDesconto() {
+        return desconto;
+    }
+
+    public Cupom getCupom() {
+        return cupom;
+    }
+
+    public double getGorjeta() {
+        return gorjeta;
+    }
+
+    public boolean isConfirmado() {
+        return confirmado;
+    }
+
+    public LocalDateTime getDataHora() {
+        return dataHora;
+    }
+
+    public LocalDateTime getDataEntrega() {
+        return dataEntrega;
+    }
+
+    public Pedido(String i, Cliente c, Restaurante r, Endereco eRetirada, Endereco eEntrega) {
 
         if (c == null || r == null || eRetirada == null || eEntrega == null) {
             throw new IllegalArgumentException("Cliente, restaurante e endereços não podem ser nulos.");
@@ -70,6 +120,7 @@ public class Pedido {
         this.enderecoEntrega = copiarEndereco(eEntrega);
         this.itens = new ArrayList<>();
         this.situacao = AGUARDANDO_ACEITE;
+        this.confirmado = false;
         this.codigoEntrega = gerarCodigoEntrega();
         this.distanciaKm = enderecoRetirada.calcularDistancia(enderecoEntrega);
         this.frete = enderecoRetirada.calcularFrete(enderecoEntrega);
@@ -90,7 +141,9 @@ public class Pedido {
 
     public void adicionarItem(String nome, double precoUnitario, int quantidade) throws ValidacaoException {
 
-        exigirSituacao(AGUARDANDO_ACEITE, "Não é possível alterar os itens de um pedido que já foi aceito ou encerrado.");
+        exigirSituacao(AGUARDANDO_ACEITE,
+                "Não é possível alterar os itens de um pedido que já foi aceito ou encerrado.");
+        exigirNaoConfirmado("Não é possível alterar os itens de um pedido que já foi confirmado.");
 
         ValidadorUtil.validarTextoObrigatorio(nome, "Nome do item");
 
@@ -107,7 +160,9 @@ public class Pedido {
 
     public void aplicarDesconto(double valor) throws ValidacaoException {
 
-        exigirSituacao(AGUARDANDO_ACEITE, "Não é possível aplicar desconto em um pedido que já foi aceito ou encerrado.");
+        exigirSituacao(AGUARDANDO_ACEITE,
+                "Não é possível aplicar desconto em um pedido que já foi aceito ou encerrado.");
+        exigirNaoConfirmado("Não é possível aplicar desconto em um pedido que já foi confirmado.");
 
         if (valor < 0) {
             throw new ValidacaoException("O desconto não pode ser negativo.");
@@ -120,8 +175,10 @@ public class Pedido {
         this.desconto = valor;
     }
 
-    // Aplica um cupom ao pedido. O cupom decide quanto vale o desconto (polimorfismo):
-    // pode ser um CupomValorFixo ou um CupomPercentual, e o Pedido não precisa saber qual.
+    // Aplica um cupom ao pedido. O cupom decide quanto vale o desconto
+    // (polimorfismo):
+    // pode ser um CupomValorFixo ou um CupomPercentual, e o Pedido não precisa
+    // saber qual.
     public void aplicarCupom(Cupom cupom) throws ValidacaoException {
         if (cupom == null) {
             throw new ValidacaoException("Cupom inválido.");
@@ -133,13 +190,29 @@ public class Pedido {
         this.cupom = cupom;
     }
 
+    // Confirma o pedido: o Cliente paga o valor total com o saldo dele.
+    // Se o saldo não for suficiente, o Cliente lança SaldoInsuficienteException
+    // e o pedido não é confirmado.
+    public void confirmar() throws ValidacaoException, SaldoInsuficienteException {
+        exigirSituacao(AGUARDANDO_ACEITE, "Só é possível confirmar um pedido que está aguardando aceite.");
+        exigirNaoConfirmado("Este pedido já foi confirmado.");
+        validar(); // o pedido precisa ter pelo menos um item e endereços válidos
+
+        cliente.pagar(getValorTotal()); // se der erro aqui, a linha de baixo não roda
+        confirmado = true;
+    }
+
     public void aceitar() throws ValidacaoException {
         exigirSituacao(AGUARDANDO_ACEITE, "Só é possível aceitar um pedido que está aguardando aceite.");
+        exigirConfirmado("O restaurante só pode aceitar um pedido que já foi confirmado e pago.");
         situacao = EM_PREPARO;
     }
 
+    // Recusa o pedido e devolve ao Cliente o valor que ele pagou.
     public void recusar() throws ValidacaoException {
         exigirSituacao(AGUARDANDO_ACEITE, "Só é possível recusar um pedido que está aguardando aceite.");
+        exigirConfirmado("O restaurante só pode recusar um pedido que já foi confirmado e pago.");
+        cliente.reembolsar(getValorTotal());
         situacao = RECUSADO;
     }
 
@@ -176,7 +249,7 @@ public class Pedido {
         dataEntrega = LocalDateTime.now();
     }
 
-    public void darGorjeta(double valor) throws ValidacaoException {
+    public void darGorjeta(double valor) throws ValidacaoException, SaldoInsuficienteException {
 
         exigirSituacao(ENTREGUE, "A gorjeta só pode ser dada depois que o pedido for entregue.");
 
@@ -188,6 +261,7 @@ public class Pedido {
             throw new ValidacaoException("A gorjeta deste pedido já foi dada.");
         }
 
+        cliente.pagar(valor);
         this.gorjeta = valor;
     }
 
@@ -197,15 +271,27 @@ public class Pedido {
         }
     }
 
-    public boolean isEmPreparo(){
+    private void exigirConfirmado(String mensagemDeErro) throws ValidacaoException {
+        if (!confirmado) {
+            throw new ValidacaoException(mensagemDeErro);
+        }
+    }
+
+    private void exigirNaoConfirmado(String mensagemDeErro) throws ValidacaoException {
+        if (confirmado) {
+            throw new ValidacaoException(mensagemDeErro);
+        }
+    }
+
+    public boolean isEmPreparo() {
         return situacao.equals(EM_PREPARO);
     }
 
-    public boolean isAguardandoAceite(){
+    public boolean isAguardandoAceite() {
         return situacao.equals(AGUARDANDO_ACEITE);
     }
 
-    public boolean isEmEntrega(){
+    public boolean isEmEntrega() {
         return situacao.equals(EM_ENTREGA);
     }
 
