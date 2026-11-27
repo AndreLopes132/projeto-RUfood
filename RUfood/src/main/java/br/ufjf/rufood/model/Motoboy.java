@@ -86,6 +86,19 @@ public class Motoboy extends Usuario implements Avaliavel {
         return new ArrayList<>(avaliacoes);
     }
 
+    public List<Pedido> listarPedidosDisponiveis(List<Pedido> todosOsPedidos) {
+        List<Pedido> disponiveis = new ArrayList<>();
+        if (todosOsPedidos == null) {
+            return disponiveis;
+        }
+        for (Pedido p : todosOsPedidos) {
+            if (p.isDisponivelParaEntrega() && aceitaPedido(p.getFrete(), p.getVolume())) {
+                disponiveis.add(p);
+            }
+        }
+        return disponiveis;
+    }
+
     @Override
     public void validar() throws ValidacaoException {
         super.validar();
