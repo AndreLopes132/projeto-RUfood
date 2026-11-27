@@ -82,6 +82,10 @@ public class Motoboy extends Usuario implements Avaliavel {
         avaliacoes.add(novaAvaliacao);
     }
 
+    public List<Avaliacao> getAvaliacoes(){
+        return new ArrayList<>(avaliacoes);
+    }
+
     @Override
     public void validar() throws ValidacaoException {
         super.validar();
