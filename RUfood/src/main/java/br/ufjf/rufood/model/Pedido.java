@@ -372,6 +372,10 @@ public class Pedido {
         return resumo;
     }
 
+    public boolean isEntregue() {
+        return situacao.equals(ENTREGUE);
+    }
+
     @Override
     public String toString() {
         return "Pedido #" + id + " - " + restaurante.getNome() + " - " + situacao;

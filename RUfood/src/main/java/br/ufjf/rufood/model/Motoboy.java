@@ -128,6 +128,26 @@ public class Motoboy extends Usuario implements Avaliavel {
         pedido.encerrarEntrega(codigoEntrega);
     }
 
+    public List<Pedido> listarEntregasPorDia(List<Pedido> todosOsPedidos, LocalDate data) throws ValidacaoException {
+        if (data == null) {
+            throw new ValidacaoException("Data inválida.");
+        }
+        List<Pedido> entregasDoDia = new ArrayList<>();
+        if (todosOsPedidos == null) {
+            return entregasDoDia;
+        }
+        for (Pedido p : todosOsPedidos) {
+            if (p.isEntregue()
+                    && p.getMotoboy() != null
+                    && p.getMotoboy().getId().equals(this.getId())
+                    && p.getDataEntrega() != null
+                    && p.getDataEntrega().toLocalDate().equals(data)) {
+                entregasDoDia.add(p);
+            }
+        }
+        return entregasDoDia;
+    }
+
     // ===================== ENTREGAS =====================
 
     // Guarda uma entrega que acabou de ser encerrada.
