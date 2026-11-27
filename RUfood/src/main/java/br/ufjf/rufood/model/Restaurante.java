@@ -200,6 +200,22 @@ public class Restaurante extends Usuario implements Avaliavel {
         return new ArrayList<>(cupons);
     }
 
+    public void adicionarAvaliacao(Avaliacao novaAvaliacao) throws ValidacaoException{
+        if(novaAvaliacao == null){
+            throw new ValidacaoException("Avaliacao invalida.");
+        }
+        novaAvaliacao.validar();
+        if(tipoDeUsuario().equals(novaAvaliacao.getTipoAvaliado()) == false){ //lança exceção quando o tipo da avaliação não é o mesmo do tipo do que está sendo avaliado
+            throw new ValidacaoException("Avaliador possui tipo distinto da tentativa de avaliacao.");
+        }
+        for(Avaliacao avaliacoesJaFeitas : avaliacoes){
+            if(avaliacoesJaFeitas.getIdPedidoAvaliado().equals(novaAvaliacao.getIdPedidoAvaliado())){
+                throw new ValidacaoException("Tentativa de avaliar o mesmo pedido duas vezes");
+            }
+        }
+        avaliacoes.add(novaAvaliacao);
+    }
+
     @Override
     public void validar() throws ValidacaoException{
         super.validar();
@@ -216,6 +232,7 @@ public class Restaurante extends Usuario implements Avaliavel {
     public String tipoDeUsuario() {
         return tipo_restaurante;
     }
+
 
     @Override
     public double calcularMediaDasNotas() {
