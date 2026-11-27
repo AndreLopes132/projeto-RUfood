@@ -5,6 +5,8 @@
 
 package br.ufjf.rufood.model;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,6 +20,7 @@ public class Motoboy extends Usuario implements Avaliavel {
     private double freteMinimo;
     private int volumeMaximoDaBag;
     private List<Avaliacao> avaliacoes = new ArrayList<>();
+    private List<Entrega> entregas = new ArrayList<>(); // entregas já realizadas, usadas no extrato
 
     public Motoboy() {
         super();
@@ -97,6 +100,84 @@ public class Motoboy extends Usuario implements Avaliavel {
             }
         }
         return disponiveis;
+    }
+
+    // ===================== ENTREGAS =====================
+
+    // Guarda uma entrega que acabou de ser encerrada.
+    // É chamado pelo Pedido no momento em que o Motoboy informa o código de entrega correto.
+    public void registrarEntrega(Entrega entrega) throws ValidacaoException {
+        if (entrega == null) {
+            throw new ValidacaoException("Entrega invalida.");
+        }
+        for (Entrega existente : entregas) {
+            if (existente.getIdPedido().equals(entrega.getIdPedido())) {
+                throw new ValidacaoException("A entrega do pedido " + entrega.getIdPedido() + " ja foi registrada.");
+            }
+        }
+        entregas.add(entrega);
+    }
+
+    // Registra a gorjeta que o Cliente deu depois da entrega.
+    public void registrarGorjeta(String idPedido, double valor) throws ValidacaoException {
+        Entrega entrega = buscarEntrega(idPedido);
+        entrega.adicionarGorjeta(valor);
+    }
+
+    // Procura uma entrega pelo id do pedido. Se não achar, lança exceção.
+    public Entrega buscarEntrega(String idPedido) throws ValidacaoException {
+        for (Entrega entrega : entregas) {
+            if (entrega.getIdPedido().equals(idPedido)) {
+                return entrega;
+            }
+        }
+        throw new ValidacaoException("Entrega nao encontrada.");
+    }
+
+    // Devolve uma cópia da lista, para ninguém de fora alterar o histórico de entregas.
+    public List<Entrega> getEntregas() {
+        return new ArrayList<>(entregas);
+    }
+
+    // ===================== EXTRATO =====================
+
+    // Soma frete + gorjeta de todas as entregas feitas em um dia.
+    public double calcularGanhoDoDia(LocalDate dia) {
+        double soma = 0;
+        for (Entrega entrega : entregas) {
+            if (entrega.getDataEntrega().toLocalDate().equals(dia)) {
+                soma += entrega.getGanho();
+            }
+        }
+        return soma;
+    }
+
+    // Soma frete + gorjeta de todas as entregas já feitas.
+    public double calcularGanhoTotal() {
+        double soma = 0;
+        for (Entrega entrega : entregas) {
+            soma += entrega.getGanho();
+        }
+        return soma;
+    }
+
+    // Monta o extrato que o Motoboy consulta: uma linha por entrega,
+    // com o frete e a gorjeta de cada uma, e no final o ganho do dia e o total.
+    public String gerarExtrato() {
+        DateTimeFormatter formatoDataHora = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        LocalDate hoje = LocalDate.now();
+
+        String extrato = "Extrato de entregas - " + getNome() + "\n";
+        if (entregas.isEmpty()) {
+            extrato += "Nenhuma entrega realizada ainda.\n";
+        }
+        for (Entrega entrega : entregas) {
+            extrato += entrega.getDataEntrega().format(formatoDataHora) + " | " + entrega + "\n";
+        }
+        extrato += String.format("Ganho de hoje (%s): R$ %.2f%n", hoje.format(formatoData), calcularGanhoDoDia(hoje));
+        extrato += String.format("Ganho total: R$ %.2f", calcularGanhoTotal());
+        return extrato;
     }
 
     @Override
