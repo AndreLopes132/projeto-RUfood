@@ -1,11 +1,15 @@
+// Abel Gomes da Silva - 202535040
+// André Silva Lopes - 202576022
+// Artur Barcelos Damasceno - 202576038
+// Lucas Grassano Dias Gonçalves - 202535026
 
 package br.ufjf.rufood.model.cupom;
+
+import java.time.LocalDate;
 
 import br.ufjf.rufood.exceptions.ValidacaoException;
 import br.ufjf.rufood.model.interfaces.Validavel;
 import br.ufjf.rufood.service.ValidadorUtil;
-
-import java.time.LocalDate;
 
 public abstract class Cupom implements Validavel {
     protected String codigo;

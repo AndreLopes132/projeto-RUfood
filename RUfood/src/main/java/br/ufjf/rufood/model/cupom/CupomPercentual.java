@@ -1,8 +1,13 @@
+// Abel Gomes da Silva - 202535040
+// André Silva Lopes - 202576022
+// Artur Barcelos Damasceno - 202576038
+// Lucas Grassano Dias Gonçalves - 202535026
 
 package br.ufjf.rufood.model.cupom;
 
-import br.ufjf.rufood.exceptions.ValidacaoException;
 import java.time.LocalDate;
+
+import br.ufjf.rufood.exceptions.ValidacaoException;
 
 public class CupomPercentual extends Cupom {
     private double percentual;
