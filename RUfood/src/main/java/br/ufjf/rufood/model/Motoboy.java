@@ -118,6 +118,11 @@ public class Motoboy extends Usuario implements Avaliavel {
         }
     }
 
+    public void iniciarEntrega(Pedido pedido) throws ValidacaoException {
+        validarPedidoDoMotoboy(pedido);
+        pedido.iniciarEntrega();
+    }
+
     // ===================== ENTREGAS =====================
 
     // Guarda uma entrega que acabou de ser encerrada.
