@@ -254,7 +254,7 @@ public class Restaurante extends Usuario implements Avaliavel {
     public String getNomeComNota() {
         double media = calcularMediaDasNotas();
         if(media == 0.0) {
-            return this.getNome() + "(Cliente novo)";
+            return this.getNome() + " (novo)";
         }
         return this.getNome() + " " + media;
     }
