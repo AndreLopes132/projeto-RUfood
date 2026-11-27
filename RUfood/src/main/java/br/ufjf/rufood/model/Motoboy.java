@@ -138,7 +138,6 @@ public class Motoboy extends Usuario implements Avaliavel {
     public List<Entrega> getEntregas() {
         return new ArrayList<>(entregas);
     }
-
     // ===================== EXTRATO =====================
 
     // Soma frete + gorjeta de todas as entregas feitas em um dia.
