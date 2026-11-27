@@ -123,6 +123,11 @@ public class Motoboy extends Usuario implements Avaliavel {
         pedido.iniciarEntrega();
     }
 
+    public void encerrarEntrega(Pedido pedido, String codigoEntrega) throws ValidacaoException {
+        validarPedidoDoMotoboy(pedido);
+        pedido.encerrarEntrega(codigoEntrega);
+    }
+
     // ===================== ENTREGAS =====================
 
     // Guarda uma entrega que acabou de ser encerrada.
