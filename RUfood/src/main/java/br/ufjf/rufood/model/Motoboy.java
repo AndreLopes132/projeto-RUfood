@@ -111,6 +111,13 @@ public class Motoboy extends Usuario implements Avaliavel {
         pedido.atribuirMotoboy(this);
     }
 
+    private void validarPedidoDoMotoboy(Pedido pedido) throws ValidacaoException {
+        if (pedido == null || pedido.getMotoboy() == null
+                || !pedido.getMotoboy().getId().equals(this.getId())) {
+            throw new ValidacaoException("Este pedido não está atribuído a este motoboy.");
+        }
+    }
+
     // ===================== ENTREGAS =====================
 
     // Guarda uma entrega que acabou de ser encerrada.
