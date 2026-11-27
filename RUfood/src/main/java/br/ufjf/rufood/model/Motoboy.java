@@ -101,6 +101,15 @@ public class Motoboy extends Usuario implements Avaliavel {
         }
         return disponiveis;
     }
+    public void assumirEntrega(Pedido pedido) throws ValidacaoException {
+        if (pedido == null) {
+            throw new ValidacaoException("Pedido inválido.");
+        }
+        if (!aceitaPedido(pedido.getFrete(), pedido.getVolume())) {
+            throw new ValidacaoException("Motoboy indisponível ou pedido incompatível com as preferências.");
+        }
+        pedido.atribuirMotoboy(this);
+    }
 
     // ===================== ENTREGAS =====================
 
