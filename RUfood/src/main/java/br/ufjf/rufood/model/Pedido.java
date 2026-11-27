@@ -158,6 +158,25 @@ public class Pedido {
         itens.add(new Item(nome, precoUnitario, quantidade));
     }
 
+    // Adiciona um item escolhido no cardápio do restaurante (sobrecarga do método acima).
+    // Só aceita itens que são deste restaurante e que estão disponíveis para compra.
+    public void adicionarItem(ItemCardapio itemCardapio, int quantidade) throws ValidacaoException {
+        if (itemCardapio == null) {
+            throw new ValidacaoException("Item do cardápio inválido.");
+        }
+
+        // procura o item no cardápio do restaurante do pedido; se não for dele, lança exceção.
+        // Usa o item guardado no restaurante, assim o preço e a disponibilidade são sempre os atuais.
+        ItemCardapio doCardapio = restaurante.buscarItemCardapio(itemCardapio.getID());
+
+        if (!doCardapio.isItemDisponivel()) {
+            throw new ValidacaoException("O item " + doCardapio.getNome() + " não está disponível para compra.");
+        }
+
+        // reaproveita o método acima, que já valida situação, confirmação, nome, preço e quantidade
+        adicionarItem(doCardapio.getNome(), doCardapio.getPreco(), quantidade);
+    }
+
     public void aplicarDesconto(double valor) throws ValidacaoException {
 
         exigirSituacao(AGUARDANDO_ACEITE,
@@ -247,6 +266,9 @@ public class Pedido {
         }
         situacao = ENTREGUE;
         dataEntrega = LocalDateTime.now();
+
+        // guarda a entrega no histórico do Motoboy, para aparecer no extrato dele
+        motoboy.registrarEntrega(new Entrega(id, enderecoEntrega.getLogradouro(), distanciaKm, frete, dataEntrega));
     }
 
     public void darGorjeta(double valor) throws ValidacaoException, SaldoInsuficienteException {
@@ -263,6 +285,9 @@ public class Pedido {
 
         cliente.pagar(valor);
         this.gorjeta = valor;
+
+        // a gorjeta também entra no extrato do Motoboy que fez a entrega
+        motoboy.registrarGorjeta(id, valor);
     }
 
     private void exigirSituacao(String situacaoEsperada, String mensagemDeErro) throws ValidacaoException {
