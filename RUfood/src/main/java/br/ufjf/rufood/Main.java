@@ -9,6 +9,7 @@ import java.time.LocalDate;
 
 import br.ufjf.rufood.exceptions.SaldoInsuficienteException;
 import br.ufjf.rufood.exceptions.ValidacaoException;
+import br.ufjf.rufood.model.Avaliacao;
 import br.ufjf.rufood.model.Cliente;
 import br.ufjf.rufood.model.Endereco;
 import br.ufjf.rufood.model.ItemCardapio;
@@ -102,6 +103,60 @@ public class Main {
             sistema.confirmarPedido(pedido);
             System.out.printf("Pedido %s confirmado. Saldo agora: R$ %.2f%n", pedido.getID(), cliente.getSaldo());
             System.out.println("Pedidos aguardando o restaurante: " + sistema.getPedidosAguardandoAcao(ru));
+
+            // ===================== 5. RESTAURANTE ACEITA =====================
+            titulo("5. Restaurante aceita o pedido");
+
+            pedido.aceitar();
+            System.out.println("Situacao: " + pedido.getSituacao());
+            tentar("Aceitar o mesmo pedido de novo", () -> pedido.aceitar());
+
+            // ===================== 6. MOTOBOY FAZ A ENTREGA =====================
+            titulo("6. Motoboy escolhe e faz a entrega");
+
+            System.out.println("Disponiveis com motoboy indisponivel: " + sistema.getPedidosDisponiveisParaEntrega(motoboy).size());
+            motoboy.ficarDisponivel();
+            System.out.println("Disponiveis com motoboy disponivel: " + sistema.getPedidosDisponiveisParaEntrega(motoboy));
+            sistema.assumirEntrega(motoboy, pedido);
+            pedido.iniciarEntrega();
+            System.out.println("Situacao: " + pedido.getSituacao() + " | Codigo de entrega do cliente: " + pedido.getCodigoEntrega());
+            System.out.println("Pedidos aguardando o cliente: " + sistema.getPedidosAguardandoAcao(cliente));
+
+            tentar("Encerrar com codigo errado", () -> pedido.encerrarEntrega("codigo-errado"));
+            pedido.encerrarEntrega(pedido.getCodigoEntrega());
+            System.out.println("Situacao: " + pedido.getSituacao());
+
+            // ===================== 7. GORJETA E AVALIAÇÕES =====================
+            titulo("7. Cliente da gorjeta e avalia");
+
+            pedido.darGorjeta(5.0);
+            System.out.printf("Gorjeta de R$ 5,00 paga. Saldo do cliente: R$ %.2f%n", cliente.getSaldo());
+
+            ru.adicionarAvaliacao(new Avaliacao("A1", pedido.getID(), cliente.getId(), cliente.getId(),
+                    Usuario.TIPO_RESTAURANTE, 5, "Comida otima"));
+            motoboy.adicionarAvaliacao(new Avaliacao("A2", pedido.getID(), cliente.getId(), cliente.getId(),
+                    Usuario.TIPO_MOTOBOY, 4, "Chegou rapido"));
+            tentar("Avaliar com nota 7", () -> ru.adicionarAvaliacao(new Avaliacao("A3", "P99", cliente.getId(),
+                    cliente.getId(), Usuario.TIPO_RESTAURANTE, 7, "")));
+            System.out.println("Restaurante: " + ru.getNomeComNota() + " | Motoboy: " + motoboy.getNomeComNota());
+
+            // ===================== 8. EXTRATO E LISTA DE PEDIDOS =====================
+            titulo("8. Extrato do motoboy e lista de pedidos");
+
+            System.out.println(motoboy.gerarExtrato());
+            System.out.println("Pedidos do cliente: " + sistema.getPedidosDoUsuario(cliente));
+
+            // ===================== 9. PEDIDO RECUSADO =====================
+            titulo("9. Pedido recusado devolve o dinheiro");
+
+            Pedido segundo = sistema.criarPedido(cliente, ru);
+            segundo.adicionarItem(suco, 2);
+            sistema.confirmarPedido(segundo);
+            System.out.printf("Pedido %s pago. Saldo: R$ %.2f%n", segundo.getID(), cliente.getSaldo());
+            segundo.recusar();
+            System.out.printf("Restaurante recusou. Saldo devolvido: R$ %.2f%n", cliente.getSaldo());
+
+            titulo("Fim da demonstracao");
 
         } catch (ValidacaoException | SaldoInsuficienteException e) {
             // só cai aqui se algum passo que deveria dar certo falhar
