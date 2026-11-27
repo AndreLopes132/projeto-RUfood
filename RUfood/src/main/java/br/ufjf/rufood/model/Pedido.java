@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import br.ufjf.rufood.exceptions.SaldoInsuficienteException;
 import br.ufjf.rufood.exceptions.ValidacaoException;
 import br.ufjf.rufood.model.cupom.Cupom;
 import br.ufjf.rufood.service.ValidadorUtil;
@@ -225,7 +226,7 @@ public class Pedido {
         dataEntrega = LocalDateTime.now();
     }
 
-    public void darGorjeta(double valor) throws ValidacaoException {
+    public void darGorjeta(double valor) throws ValidacaoException, SaldoInsuficienteException {
 
         exigirSituacao(ENTREGUE, "A gorjeta só pode ser dada depois que o pedido for entregue.");
 
@@ -237,6 +238,7 @@ public class Pedido {
             throw new ValidacaoException("A gorjeta deste pedido já foi dada.");
         }
 
+        cliente.pagar(valor);
         this.gorjeta = valor;
     }
 
