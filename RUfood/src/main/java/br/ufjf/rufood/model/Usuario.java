@@ -30,6 +30,16 @@ public abstract class Usuario implements Identificavel, Validavel {
 
     public abstract String tipoDeUsuario();
 
+    // Metodo para verificar se o email e a senha digitados são autênticos aos credenciais cadastrados pelo usuário.
+    public boolean autenticarLogin(String emailInformado, String senhaInformado) {
+        if(this.email == null || this.senha == null) {
+            return false;
+        }
+        boolean emailAutenticado = this.email.equals(emailInformado);
+        boolean senhaAutenticado = this.senha.equals(senhaInformado);
+        return emailAutenticado && senhaAutenticado;
+    }
+
     @Override
     public void validar() throws ValidacaoException {
         ValidadorUtil.validarTextoObrigatorio(nome, "Nome");
