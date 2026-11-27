@@ -22,6 +22,10 @@ public class Restaurante extends Usuario implements Avaliavel {
     private List<ItemCardapio> cardapio = new ArrayList<>(); // itens vendidos pelo restaurante
     private List<Cupom> cupons = new ArrayList<>(); // cupons de desconto criados pelo restaurante
 
+    public Restaurante() {
+        super();
+    }
+
     public Restaurante(String id, String nome, String email, String senha, Endereco endereco, String cnpj, String horarioDeFuncionamento, int limitePedidos, String
             tipoDeComida) {
         super(id, nome, email, senha, endereco);

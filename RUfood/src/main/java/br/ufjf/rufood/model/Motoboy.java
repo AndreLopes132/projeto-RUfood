@@ -14,6 +14,10 @@ public class Motoboy extends Usuario implements Avaliavel {
     private int volumeMaximoDaBag;
     private List<Avaliacao> avaliacoes = new ArrayList<>();
 
+    public Motoboy() {
+        super();
+    }
+
     public Motoboy(String id, String nome, String email, String senha, Endereco endereco, String cpf, double freteMinimo, int volumeMaximoDaBag) {
         super(id, nome, email, senha, endereco);
         this.cpf = cpf;

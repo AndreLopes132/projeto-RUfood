@@ -12,10 +12,18 @@ import br.ufjf.rufood.service.ValidadorUtil;
 public class Cliente extends Usuario {
     private String cpf;
     private double saldo;
+
+    public Cliente() {
+        super();
+        this.saldo = 0.0;
+    }
+
     public Cliente(String id, String nome, String email, String senha, Endereco endereco, String cpf) {
         super(id, nome, email, senha, endereco);
         this.cpf = cpf;
+        this.saldo = 0.0;
     }
+
     public void adicionarCredito(double valor) throws ValidacaoException{
         if(valor<=0){
             throw new ValidacaoException("Tentativa de adicionar credito com valores menores ou iguais a zero");
@@ -24,9 +32,11 @@ public class Cliente extends Usuario {
             this.saldo += valor;
         }
     }
+
     public boolean temSaldo(double valor){
-        return saldo>=valor;
+        return this.saldo >= valor;
     }
+
     public void pagar(double valor) throws ValidacaoException, SaldoInsuficienteException{
         //coloquei dois If's pra que dê dois erros diferentes dependendo da exceção que for ativada
         if(valor<=0){
