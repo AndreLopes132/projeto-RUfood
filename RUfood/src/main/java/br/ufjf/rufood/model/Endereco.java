@@ -14,6 +14,8 @@ public class Endereco implements Validavel {
     private int x;
     private int y;
 
+    public Endereco() {}
+
     public Endereco(String logradouro, int x, int y) {
         this.logradouro = logradouro;
         this.x = x;

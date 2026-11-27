@@ -175,7 +175,7 @@ public class Restaurante extends Usuario implements Avaliavel {
             throw new ValidacaoException("Cupom invalido.");
         }
         cupom.validar();
-        if (!cupom.getIdRestaurante().equals(getID())) {
+        if (!cupom.getIdRestaurante().equals(getId())) {
             throw new ValidacaoException("O cupom deve ser criado para este restaurante.");
         }
         for (Cupom existente : cupons) {
@@ -214,7 +214,7 @@ public class Restaurante extends Usuario implements Avaliavel {
     }
     @Override
     public String tipoDeUsuario() {
-        return tipo_restaurante;
+        return TIPO_RESTAURANTE;
     }
 
     @Override

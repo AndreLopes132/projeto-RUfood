@@ -18,12 +18,12 @@ import br.ufjf.rufood.service.ValidadorUtil;
 
 public class Pedido {
 
-    // sao final pq n vao mudar nunca
-    private final String AGUARDANDO_ACEITE = "Aguardando aceite.";
-    private final String EM_PREPARO = "Em preparo.";
-    private final String EM_ENTREGA = "Em entrega.";
-    private final String ENTREGUE = "Entregue.";
-    private final String RECUSADO = "Recusado.";
+    // são 'final' porque não vão mudar nunca e são 'static', pois só pertençam a classe Pedido
+    private static final String AGUARDANDO_ACEITE = "Aguardando aceite.";
+    private static final String EM_PREPARO = "Em preparo.";
+    private static final String EM_ENTREGA = "Em entrega.";
+    private static final String ENTREGUE = "Entregue.";
+    private static final String RECUSADO = "Recusado.";
 
     private String id;
     private Cliente cliente;
@@ -175,7 +175,7 @@ public class Pedido {
         if (cupom == null) {
             throw new ValidacaoException("Cupom inválido.");
         }
-        if (!cupom.podeSerUsado(restaurante.getID(), LocalDate.now())) {
+        if (!cupom.podeSerUsado(restaurante.getId(), LocalDate.now())) {
             throw new ValidacaoException("Cupom expirado ou não pertence a este restaurante.");
         }
         aplicarDesconto(cupom.calcularDesconto(getSubtotal()));
