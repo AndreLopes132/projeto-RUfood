@@ -39,6 +39,7 @@ public class Pedido {
     private double desconto;
     private Cupom cupom; // cupom usado no pedido (pode ser null)
     private double gorjeta;
+    private boolean confirmado; // vira true quando o Cliente confirma e paga o pedido
     private LocalDateTime dataHora;
     private LocalDateTime dataEntrega;
 
@@ -94,6 +95,10 @@ public class Pedido {
         return gorjeta;
     }
 
+    public boolean isConfirmado() {
+        return confirmado;
+    }
+
     public LocalDateTime getDataHora() {
         return dataHora;
     }
@@ -115,6 +120,7 @@ public class Pedido {
         this.enderecoEntrega = copiarEndereco(eEntrega);
         this.itens = new ArrayList<>();
         this.situacao = AGUARDANDO_ACEITE;
+        this.confirmado = false;
         this.codigoEntrega = gerarCodigoEntrega();
         this.distanciaKm = enderecoRetirada.calcularDistancia(enderecoEntrega);
         this.frete = enderecoRetirada.calcularFrete(enderecoEntrega);
@@ -137,6 +143,7 @@ public class Pedido {
 
         exigirSituacao(AGUARDANDO_ACEITE,
                 "Não é possível alterar os itens de um pedido que já foi aceito ou encerrado.");
+        exigirNaoConfirmado("Não é possível alterar os itens de um pedido que já foi confirmado.");
 
         ValidadorUtil.validarTextoObrigatorio(nome, "Nome do item");
 
@@ -155,6 +162,7 @@ public class Pedido {
 
         exigirSituacao(AGUARDANDO_ACEITE,
                 "Não é possível aplicar desconto em um pedido que já foi aceito ou encerrado.");
+        exigirNaoConfirmado("Não é possível aplicar desconto em um pedido que já foi confirmado.");
 
         if (valor < 0) {
             throw new ValidacaoException("O desconto não pode ser negativo.");
@@ -182,13 +190,28 @@ public class Pedido {
         this.cupom = cupom;
     }
 
+    // Confirma o pedido: o Cliente paga o valor total com o saldo dele.
+    // Se o saldo não for suficiente, o Cliente lança SaldoInsuficienteException
+    // e o pedido não é confirmado.
+    public void confirmar() throws ValidacaoException, SaldoInsuficienteException {
+        exigirSituacao(AGUARDANDO_ACEITE, "Só é possível confirmar um pedido que está aguardando aceite.");
+        exigirNaoConfirmado("Este pedido já foi confirmado.");
+        validar(); // o pedido precisa ter pelo menos um item e endereços válidos
+
+        cliente.pagar(getValorTotal()); // se der erro aqui, a linha de baixo não roda
+        confirmado = true;
+    }
+
     public void aceitar() throws ValidacaoException {
         exigirSituacao(AGUARDANDO_ACEITE, "Só é possível aceitar um pedido que está aguardando aceite.");
+        exigirConfirmado("O restaurante só pode aceitar um pedido que já foi confirmado e pago.");
         situacao = EM_PREPARO;
     }
 
+    // Recusa o pedido e devolve ao Cliente o valor que ele pagou.
     public void recusar() throws ValidacaoException {
         exigirSituacao(AGUARDANDO_ACEITE, "Só é possível recusar um pedido que está aguardando aceite.");
+        exigirConfirmado("O restaurante só pode recusar um pedido que já foi confirmado e pago.");
         cliente.reembolsar(getValorTotal());
         situacao = RECUSADO;
     }
@@ -244,6 +267,18 @@ public class Pedido {
 
     private void exigirSituacao(String situacaoEsperada, String mensagemDeErro) throws ValidacaoException {
         if (!situacao.equals(situacaoEsperada)) {
+            throw new ValidacaoException(mensagemDeErro);
+        }
+    }
+
+    private void exigirConfirmado(String mensagemDeErro) throws ValidacaoException {
+        if (!confirmado) {
+            throw new ValidacaoException(mensagemDeErro);
+        }
+    }
+
+    private void exigirNaoConfirmado(String mensagemDeErro) throws ValidacaoException {
+        if (confirmado) {
             throw new ValidacaoException(mensagemDeErro);
         }
     }
