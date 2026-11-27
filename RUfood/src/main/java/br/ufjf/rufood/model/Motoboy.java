@@ -102,7 +102,7 @@ public class Motoboy extends Usuario implements Avaliavel {
 
     @Override
     public String tipoDeUsuario() {
-        return tipo_motoboy;
+        return TIPO_MOTOBOY;
     }
 
     @Override

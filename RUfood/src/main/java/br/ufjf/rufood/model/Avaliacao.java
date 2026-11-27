@@ -29,7 +29,7 @@ public class Avaliacao implements Validavel, Identificavel {
     }
 
     @Override
-    public String getID() { return id;}
+    public String getId() { return id;}
 
     public String getIdPedidoAvaliado() { return idPedidoAvaliado;}
 

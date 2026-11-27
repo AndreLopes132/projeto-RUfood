@@ -16,11 +16,15 @@ public abstract class Usuario implements Identificavel, Validavel {
     private String email;
     private String senha;
     private Endereco endereco;
-    public static String tipo_cliente = "Cliente";
-    public static String tipo_motoboy = "Motoboy";
-    public static String tipo_restaurante = "Restaurante";
+    private String tipo;
 
-    public Usuario() {}
+    public static final String TIPO_CLIENTE = "Cliente";
+    public static final String TIPO_MOTOBOY = "Motoboy";
+    public static final String TIPO_RESTAURANTE = "Restaurante";
+
+    public Usuario() {
+        this.tipo = tipoDeUsuario();
+    }
 
     public Usuario(String id, String nome, String email, String senha, Endereco endereco) {
         this.id = id;
@@ -28,6 +32,7 @@ public abstract class Usuario implements Identificavel, Validavel {
         this.email = email;
         this.senha = senha;
         this.endereco = endereco;
+        this.tipo = tipoDeUsuario();
     }
 
     public abstract String tipoDeUsuario();
@@ -45,6 +50,9 @@ public abstract class Usuario implements Identificavel, Validavel {
     @Override
     public void validar() throws ValidacaoException {
         ValidadorUtil.validarTextoObrigatorio(nome, "Nome");
+        if(this.nome.trim().length() <= 1) {
+            throw new ValidacaoException("O nome deve possuir mais de um caractere.");
+        }
         ValidadorUtil.validarTextoObrigatorio(email, "Email");
         ValidadorUtil.validarTextoObrigatorio(senha, "Senha");
         if(endereco == null) {
@@ -54,15 +62,17 @@ public abstract class Usuario implements Identificavel, Validavel {
     }
 
     @Override
-    public String getID() { return id; }
+    public String getId() { return id; }
     public String getNome() { return nome; }
     public String getEmail() { return email; }
     public String getSenha() { return senha; }
-    public Endereco getEndereco() { return endereco; } 
+    public Endereco getEndereco() { return endereco; }
+    public String getTipo() { return tipo; }
 
     public void setID(String novoID) { this.id = novoID; }
     public void setNome(String novoNome) { this.nome = novoNome; }
     public void setEmail(String novoEmail) { this.email = novoEmail; }
     public void setSenha(String novaSenha) { this.senha = novaSenha; }
     public void setEndereco(Endereco novoEndereco) { this.endereco = novoEndereco; }
+    public void setTipo(String tipo) { this.tipo = tipo; }
 }

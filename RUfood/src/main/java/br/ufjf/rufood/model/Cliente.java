@@ -37,10 +37,10 @@ public class Cliente extends Usuario {
         return this.saldo >= valor;
     }
 
-    public void pagar(double valor) throws ValidacaoException, SaldoInsuficienteException{
+    public void pagar(double valor) throws SaldoInsuficienteException{
         //coloquei dois If's pra que dê dois erros diferentes dependendo da exceção que for ativada
         if(valor<=0){
-            throw new ValidacaoException("Tentativa de pagar um valor menor ou igual a zero.");
+            throw new IllegalArgumentException("Tentativa de pagar um valor negativo ou igual a zero.");
         }
         else if(temSaldo(valor)==false){
             throw new SaldoInsuficienteException("O saldo é insuficiente. O saldo atual é " + this.saldo);
@@ -76,6 +76,6 @@ public class Cliente extends Usuario {
     }
     @Override
     public String tipoDeUsuario() {
-        return tipo_cliente;
+        return TIPO_CLIENTE;
     }
 }
