@@ -148,6 +148,14 @@ public class Motoboy extends Usuario implements Avaliavel {
         return entregasDoDia;
     }
 
+    public double calcularGanhoDiario(List<Pedido> todosOsPedidos, LocalDate data) throws ValidacaoException {
+        double total = 0.0;
+        for (Pedido p : listarEntregasPorDia(todosOsPedidos, data)) {
+            total += p.getFrete() + p.getGorjeta();
+        }
+        return total;
+    }
+
     // ===================== ENTREGAS =====================
 
     // Guarda uma entrega que acabou de ser encerrada.
