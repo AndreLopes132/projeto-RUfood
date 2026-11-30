@@ -4,6 +4,7 @@
 // Lucas Grassano Dias Gonçalves - 202535026
 
 package br.ufjf.rufood.model;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -169,7 +170,7 @@ public class Restaurante extends Usuario implements Avaliavel {
     // ===================== CUPONS =====================
 
     // Cadastra um cupom criado pelo restaurante.
-    // O cupom precisa ser válido, ser deste restaurante e ter um código que ainda não existe.
+    // O cupom precisa ser válido, ser deste restaurante, não estar vencido e ter um código que ainda não existe.
     public void adicionarCupom(Cupom cupom) throws ValidacaoException {
         if (cupom == null) {
             throw new ValidacaoException("Cupom invalido.");
@@ -177,6 +178,9 @@ public class Restaurante extends Usuario implements Avaliavel {
         cupom.validar();
         if (!cupom.getIdRestaurante().equals(getId())) {
             throw new ValidacaoException("O cupom deve ser criado para este restaurante.");
+        }
+        if (cupom.getValidade().isBefore(LocalDate.now())) { // não faz sentido criar um cupom que já venceu
+            throw new ValidacaoException("A data de validade do cupom ja passou.");
         }
         for (Cupom existente : cupons) {
             if (existente.getCodigo().equalsIgnoreCase(cupom.getCodigo())) {

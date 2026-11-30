@@ -60,7 +60,7 @@ public class ItemCardapio implements Validavel {
         itemDisponivel = false;
     }
     public void setNome(String nome) throws ValidacaoException {
-        ValidadorUtil.validarTextoObrigatorio(nome, "Nome do item no cardapio");
+        validarNome(nome);
         this.nome = nome;
     }
     public void setDescricao(String descricao) throws ValidacaoException {
@@ -86,9 +86,17 @@ public class ItemCardapio implements Validavel {
         ehPratoDoDia = false;
     }
 
+    // Mesma regra do nome dos usuarios: obrigatorio e com mais de um caractere.
+    private static void validarNome(String nome) throws ValidacaoException {
+        ValidadorUtil.validarTextoObrigatorio(nome, "Nome do item no cardapio");
+        if (nome.trim().length() <= 1) {
+            throw new ValidacaoException("O nome do item deve possuir mais de um caractere.");
+        }
+    }
+
     @Override
     public void validar() throws ValidacaoException {
-        ValidadorUtil.validarTextoObrigatorio(this.nome, "Nome do item no cardapio");
+        validarNome(this.nome);
         ValidadorUtil.validarTextoObrigatorio(descricao, "Descricao do item no cardapio");
         ValidadorUtil.validarTextoObrigatorio(this.secao, "Secao do item no cardapio");
         if(preco <=0){
