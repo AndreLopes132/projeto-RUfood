@@ -11,8 +11,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
 
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import javax.swing.*;
 
 import br.ufjf.rufood.model.Cliente;
 import br.ufjf.rufood.model.Motoboy;
