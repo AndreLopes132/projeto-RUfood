@@ -27,6 +27,9 @@ public abstract class Cupom implements Validavel {
     public abstract String descricao();
 
     public boolean podeSerUsado(String idRestaurantePedido, LocalDate hoje) {
+        if (idRestaurante == null || validade == null || hoje == null) {
+            return false;
+        }
         boolean mesmoRestaurante = idRestaurante.equals(idRestaurantePedido);
         boolean dentroDaValidade = !hoje.isAfter(validade);
         return mesmoRestaurante && dentroDaValidade;
