@@ -95,7 +95,7 @@ public class TelaRestaurante extends TelaUsuario {
         for (Pedido p : pedidosNaTabela) {
             modeloPedidos.addRow(new Object[] { p.getID(), p.getCliente().getNome(), p.getSituacao(),
                     dinheiro(p.getSubtotal()), dinheiro(p.getValorTotal()),
-                    p.getMotoboy() == null ? "-" : p.getMotoboy().getNome() });
+                    p.getMotoboy() == null ? "-" : p.getMotoboy().getNomeComNota() }); // nome com a média, ex.: "Ze (4.5)"
         }
     }
 

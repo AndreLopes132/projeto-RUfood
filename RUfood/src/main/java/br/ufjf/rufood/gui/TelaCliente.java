@@ -10,6 +10,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -149,7 +150,7 @@ public class TelaCliente extends TelaUsuario {
         botaoCancelar.addActionListener(e -> cancelarPedido());
 
         JPanel esquerda = new JPanel(new BorderLayout(6, 6));
-        esquerda.add(new JLabel("Cardapio (pratos do dia primeiro; so itens disponiveis)"), BorderLayout.NORTH);
+        esquerda.add(new JLabel("Cardapio: pratos do dia em destaque no topo, depois os itens de cada secao"), BorderLayout.NORTH);
         esquerda.add(new JScrollPane(tabelaCardapio), BorderLayout.CENTER);
         JPanel adicionar = new JPanel(new FlowLayout(FlowLayout.LEFT));
         adicionar.add(new JLabel("Quantidade:"));
@@ -193,17 +194,19 @@ public class TelaCliente extends TelaUsuario {
         Restaurante restaurante = pedidoAtual.getRestaurante();
         tituloPedido.setText("Pedido em " + restaurante.getNome() + "  (seu saldo: " + dinheiro(cliente.getSaldo()) + ")");
 
-        // pratos do dia primeiro, depois os outros itens disponíveis
+        // pratos do dia primeiro (seção de destaque)
+        List<ItemCardapio> outros = new ArrayList<>();
         for (ItemCardapio item : restaurante.getItensDisponiveis()) {
             if (item.isEhPratoDoDia()) {
                 itensNaTabela.add(item);
+            } else {
+                outros.add(item);
             }
         }
-        for (ItemCardapio item : restaurante.getItensDisponiveis()) {
-            if (!item.isEhPratoDoDia()) {
-                itensNaTabela.add(item);
-            }
-        }
+        // depois os outros itens, agrupados por seção (todos os "Pratos" juntos, todas as "Bebidas" juntas...)
+        // o Comparator diz pra lista ser ordenada pelo nome da seção, sem ligar pra maiúsculas e minúsculas
+        outros.sort(Comparator.comparing(ItemCardapio::getSecao, String.CASE_INSENSITIVE_ORDER));
+        itensNaTabela.addAll(outros);
         for (ItemCardapio item : itensNaTabela) {
             modeloCardapio.addRow(new Object[] { item.getSecao(), item.getNome(), item.getDescricao(),
                     dinheiro(item.getPreco()), item.isEhPratoDoDia() ? "Prato do dia" : "" });
@@ -290,7 +293,7 @@ public class TelaCliente extends TelaUsuario {
         for (Pedido p : pedidosNaTabela) {
             modeloPedidos.addRow(new Object[] { p.getID(), p.getRestaurante().getNome(), p.getSituacao(),
                     dinheiro(p.getValorTotal()), p.getCodigoEntrega(),
-                    p.getMotoboy() == null ? "-" : p.getMotoboy().getNome() });
+                    p.getMotoboy() == null ? "-" : p.getMotoboy().getNomeComNota() }); // nome com a média, ex.: "Ze (4.5)"
         }
     }
 
