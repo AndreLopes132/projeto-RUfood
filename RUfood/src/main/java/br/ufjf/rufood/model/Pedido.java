@@ -134,7 +134,7 @@ public class Pedido {
 
     private static String gerarCodigoEntrega() {
         Random random = new Random();
-        int num = random.nextInt(1000); // gera um numero de 0 a 1000
+        int num = random.nextInt(1000); // gera um numero de 0 a 999
         String texto = String.valueOf(num); // passa o numero pra string
         return texto;
     }
@@ -156,6 +156,12 @@ public class Pedido {
         }
 
         itens.add(new Item(nome, precoUnitario, quantidade));
+
+        // Se o cliente já aplicou um cupom, o desconto precisa ser recalculado,
+        // porque ele depende do valor dos itens (ex.: 15% de R$ 20 é diferente de 15% de R$ 40).
+        if (cupom != null) {
+            desconto = cupom.calcularDesconto(getSubtotal());
+        }
     }
 
     // Adiciona um item escolhido no cardápio do restaurante (sobrecarga do método acima).
