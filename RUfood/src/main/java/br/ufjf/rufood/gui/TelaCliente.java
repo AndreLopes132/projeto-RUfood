@@ -3,401 +3,198 @@
 // Artur Barcelos Damasceno - 202576038
 // Lucas Grassano Dias Gonçalves - 202535026
 
-package br.ufjf.rufood.gui;
+package br.ufjf.rufood;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JSpinner;
-import javax.swing.JSplitPane;
-import javax.swing.JTable;
-import javax.swing.JTextArea;
-import javax.swing.JTextField;
-import javax.swing.SpinnerNumberModel;
-import javax.swing.table.DefaultTableModel;
+import java.time.LocalDate;
 
 import br.ufjf.rufood.exceptions.SaldoInsuficienteException;
 import br.ufjf.rufood.exceptions.ValidacaoException;
 import br.ufjf.rufood.model.Avaliacao;
 import br.ufjf.rufood.model.Cliente;
+import br.ufjf.rufood.model.Endereco;
 import br.ufjf.rufood.model.ItemCardapio;
+import br.ufjf.rufood.model.Motoboy;
 import br.ufjf.rufood.model.Pedido;
 import br.ufjf.rufood.model.Restaurante;
 import br.ufjf.rufood.model.Usuario;
+import br.ufjf.rufood.model.cupom.CupomPercentual;
+import br.ufjf.rufood.model.cupom.CupomValorFixo;
+import br.ufjf.rufood.service.RUfoodSistema;
 
-// Tela do Cliente: busca restaurante, monta e paga o pedido, acompanha os pedidos,
-// da gorjeta, avalia e adiciona credito.
-public class TelaCliente extends TelaUsuario {
+// Demonstração do RUFood no terminal, enquanto a interface gráfica não fica pronta.
+// Simula o caminho completo de um pedido, usando a classe central RUfoodSistema,
+// e mostra os erros que o sistema barra (tratamento de exceções).
+public class DemonstracaoTerminal {
 
-    private final Cliente cliente;
+    public static void main(String[] args) {
+        try {
+            RUfoodSistema sistema = new RUfoodSistema();
 
-    // aba "Restaurantes"
-    private final JTextField campoBusca = new JTextField(20);
-    private final DefaultTableModel modeloRestaurantes =
-            criarModelo("Restaurante", "Tipo de comida", "Horario", "Situacao", "Avaliacao");
-    private final JTable tabelaRestaurantes = criarTabela(modeloRestaurantes);
-    private List<Restaurante> restaurantesNaTabela = new ArrayList<>();
+            // ===================== 1. CADASTRO DOS USUÁRIOS =====================
+            titulo("1. Cadastro de usuarios");
 
-    // aba "Fazer pedido"
-    private Pedido pedidoAtual; // pedido sendo montado (ainda não pago)
-    private final JLabel tituloPedido = new JLabel("Escolha um restaurante na aba Restaurantes.");
-    private final DefaultTableModel modeloCardapio =
-            criarModelo("Secao", "Item", "Descricao", "Preco", "Destaque");
-    private final JTable tabelaCardapio = criarTabela(modeloCardapio);
-    private List<ItemCardapio> itensNaTabela = new ArrayList<>();
-    private final JSpinner quantidade = new JSpinner(new SpinnerNumberModel(1, 1, 50, 1));
-    private final JTextField campoCupom = new JTextField(10);
-    private final JTextArea resumo = new JTextArea();
+            Restaurante ru = new Restaurante(null, "RU Central", "ru@rufood.com", "123",
+                    new Endereco("Campus UFJF", 2, 3), "11.222.333/0001-81", "11h as 14h", 3, "Marmita");
+            Cliente cliente = new Cliente(null, "Artur", "artur@email.com", "123",
+                    new Endereco("Rua B, 100", 5, 1), "529.982.247-25");
+            Motoboy motoboy = new Motoboy(null, "Ze Entregas", "ze@email.com", "123",
+                    new Endereco("Rua do Motoboy", 0, 0), "529.982.247-25", 5.0, 10);
 
-    // aba "Meus pedidos"
-    private final DefaultTableModel modeloPedidos =
-            criarModelo("Pedido", "Restaurante", "Situacao", "Total", "Codigo de entrega", "Motoboy");
-    private final JTable tabelaPedidos = criarTabela(modeloPedidos);
-    private List<Pedido> pedidosNaTabela = new ArrayList<>();
+            sistema.cadastrarUsuario(ru);
+            sistema.cadastrarUsuario(cliente);
+            sistema.cadastrarUsuario(motoboy);
+            System.out.println("Cadastrados: " + ru.getNome() + " (" + ru.getId() + "), "
+                    + cliente.getNome() + " (" + cliente.getId() + "), "
+                    + motoboy.getNome() + " (" + motoboy.getId() + ")");
 
-    // aba "Carteira"
-    private final JLabel saldo = new JLabel();
+            // dados inválidos são barrados pela validação
+            tentar("Cadastrar com e-mail repetido", () -> sistema.cadastrarUsuario(
+                    new Cliente(null, "Outro", "artur@email.com", "1", new Endereco("Rua X", 1, 1), "529.982.247-25")));
+            tentar("Cadastrar com CPF invalido", () -> sistema.cadastrarUsuario(
+                    new Cliente(null, "Maria", "maria@email.com", "1", new Endereco("Rua Y", 1, 1), "111.111.111-11")));
 
-    public TelaCliente(JanelaPrincipal janela, Cliente cliente) {
-        super(janela, cliente);
-        this.cliente = cliente;
+            // ===================== 2. RESTAURANTE MONTA O CARDÁPIO =====================
+            titulo("2. Restaurante monta o cardapio e cria cupons");
 
-        abas.addTab("Restaurantes", criarAbaRestaurantes());
-        abas.addTab("Fazer pedido", criarAbaPedido());
-        abas.addTab("Meus pedidos", criarAbaMeusPedidos());
-        abas.addTab("Carteira", criarAbaCarteira());
-        adicionarAbaMeusDados();
+            ItemCardapio marmita = new ItemCardapio("i1", "Marmita de frango", "Arroz, feijao e frango", 20.0, "Pratos");
+            ItemCardapio suco = new ItemCardapio("i2", "Suco de laranja", "Copo de 300 ml", 6.0, "Bebidas");
+            ItemCardapio pudim = new ItemCardapio("i3", "Pudim", "Fatia de pudim", 8.0, "Sobremesas");
+            marmita.itemEstaDisponivel();
+            marmita.itemEhPratoDoDia();
+            suco.itemEstaDisponivel();
+            // o pudim fica indisponível de propósito
+            ru.adicionarItemCardapio(marmita);
+            ru.adicionarItemCardapio(suco);
+            ru.adicionarItemCardapio(pudim);
+
+            ru.adicionarCupom(new CupomPercentual("QUINZE", ru.getId(), LocalDate.now().plusDays(7), 15));
+            ru.adicionarCupom(new CupomValorFixo("DEZOFF", ru.getId(), LocalDate.now().plusDays(7), 10));
+            ru.abrirRestaurante();
+
+            System.out.println("Pratos do dia: " + nomes(ru.getPratosDoDia()));
+            System.out.println("Itens disponiveis: " + nomes(ru.getItensDisponiveis()));
+            System.out.println("Cupons: " + ru.getCupons());
+
+            // ===================== 3. CLIENTE ENTRA E FAZ O PEDIDO =====================
+            titulo("3. Cliente faz login, busca e monta o pedido");
+
+            Usuario logado = sistema.fazerLogin("artur@email.com", "123");
+            System.out.println("Login: " + logado.getNome() + " (" + logado.tipoDeUsuario() + ")");
+            tentar("Login com senha errada", () -> sistema.fazerLogin("artur@email.com", "999"));
+
+            System.out.println("Busca por 'marmita': " + sistema.buscarRestaurantes("marmita").size() + " restaurante(s)");
+
+            Pedido pedido = sistema.criarPedido(cliente, ru);
+            pedido.adicionarItem(marmita, 2);
+            pedido.adicionarItem(suco, 1);
+            tentar("Adicionar item indisponivel (pudim)", () -> pedido.adicionarItem(pudim, 1));
+            pedido.aplicarCupom(ru.buscarCupom("quinze"));
+
+            System.out.println();
+            System.out.println(pedido.gerarResumo());
+            System.out.println();
+
+            // ===================== 4. PAGAMENTO =====================
+            titulo("4. Pagamento com o saldo do cliente");
+
+            tentar("Confirmar sem saldo", () -> sistema.confirmarPedido(pedido));
+            cliente.adicionarCredito(100.0);
+            System.out.printf("Cliente adicionou credito. Saldo: R$ %.2f%n", cliente.getSaldo());
+            sistema.confirmarPedido(pedido);
+            System.out.printf("Pedido %s confirmado. Saldo agora: R$ %.2f%n", pedido.getID(), cliente.getSaldo());
+            System.out.println("Pedidos aguardando o restaurante: " + sistema.getPedidosAguardandoAcao(ru));
+
+            // ===================== 5. RESTAURANTE ACEITA =====================
+            titulo("5. Restaurante aceita o pedido");
+
+            pedido.aceitar();
+            System.out.println("Situacao: " + pedido.getSituacao());
+            tentar("Aceitar o mesmo pedido de novo", () -> pedido.aceitar());
+
+            // ===================== 6. MOTOBOY FAZ A ENTREGA =====================
+            titulo("6. Motoboy escolhe e faz a entrega");
+
+            System.out.println("Disponiveis com motoboy indisponivel: " + sistema.getPedidosDisponiveisParaEntrega(motoboy).size());
+            motoboy.ficarDisponivel();
+            System.out.println("Disponiveis com motoboy disponivel: " + sistema.getPedidosDisponiveisParaEntrega(motoboy));
+            sistema.assumirEntrega(motoboy, pedido);
+            pedido.iniciarEntrega();
+            System.out.println("Situacao: " + pedido.getSituacao() + " | Codigo de entrega do cliente: " + pedido.getCodigoEntrega());
+            System.out.println("Pedidos aguardando o cliente: " + sistema.getPedidosAguardandoAcao(cliente));
+
+            tentar("Encerrar com codigo errado", () -> pedido.encerrarEntrega("codigo-errado"));
+            pedido.encerrarEntrega(pedido.getCodigoEntrega());
+            System.out.println("Situacao: " + pedido.getSituacao());
+
+            // ===================== 7. GORJETA E AVALIAÇÕES =====================
+            titulo("7. Cliente da gorjeta e avalia");
+
+            pedido.darGorjeta(5.0);
+            System.out.printf("Gorjeta de R$ 5,00 paga. Saldo do cliente: R$ %.2f%n", cliente.getSaldo());
+
+            ru.adicionarAvaliacao(pedido, new Avaliacao("A1", pedido.getID(), cliente.getId(), cliente.getId(),
+                    Usuario.TIPO_RESTAURANTE, 5, "Comida otima"));
+            motoboy.adicionarAvaliacao(pedido, new Avaliacao("A2", pedido.getID(), cliente.getId(), cliente.getId(),
+                    Usuario.TIPO_MOTOBOY, 4, "Chegou rapido"));
+            tentar("Avaliar com nota 7", () -> ru.adicionarAvaliacao(pedido, new Avaliacao("A3", pedido.getID(), cliente.getId(),
+                    cliente.getId(), Usuario.TIPO_RESTAURANTE, 7, "")));
+            System.out.println("Restaurante: " + ru.getNomeComNota() + " | Motoboy: " + motoboy.getNomeComNota());
+
+            // ===================== 8. EXTRATO E LISTA DE PEDIDOS =====================
+            titulo("8. Extrato do motoboy e lista de pedidos");
+
+            System.out.println(motoboy.gerarExtrato());
+            System.out.println("Pedidos do cliente: " + sistema.getPedidosDoUsuario(cliente));
+
+            // ===================== 9. PEDIDO RECUSADO =====================
+            titulo("9. Pedido recusado devolve o dinheiro");
+
+            Pedido segundo = sistema.criarPedido(cliente, ru);
+            segundo.adicionarItem(suco, 2);
+            sistema.confirmarPedido(segundo);
+            System.out.printf("Pedido %s pago. Saldo: R$ %.2f%n", segundo.getID(), cliente.getSaldo());
+            tentar("Avaliar um pedido que ainda nao foi entregue", () -> ru.adicionarAvaliacao(segundo,
+                    new Avaliacao("A4", segundo.getID(), cliente.getId(), cliente.getId(), Usuario.TIPO_RESTAURANTE, 5, "")));
+            segundo.recusar();
+            System.out.printf("Restaurante recusou. Saldo devolvido: R$ %.2f%n", cliente.getSaldo());
+
+            titulo("Fim da demonstracao");
+
+        } catch (ValidacaoException | SaldoInsuficienteException e) {
+            // só cai aqui se algum passo que deveria dar certo falhar
+            System.out.println("Erro inesperado na demonstracao: " + e.getMessage());
+        }
     }
 
-    // Aba restaurantes
-
-    private JPanel criarAbaRestaurantes() {
-        JButton botaoBuscar = new JButton("Buscar");
-        JButton botaoAbrir = new JButton("Ver cardapio e fazer pedido");
-        botaoBuscar.addActionListener(e -> atualizarRestaurantes());
-        campoBusca.addActionListener(e -> atualizarRestaurantes());
-        botaoAbrir.addActionListener(e -> comecarPedido());
-
-        JPanel busca = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        busca.add(new JLabel("Buscar por nome ou tipo de comida:"));
-        busca.add(campoBusca);
-        busca.add(botaoBuscar);
-
-        JPanel aba = abaComTabela(tabelaRestaurantes, botaoAbrir);
-        aba.add(busca, BorderLayout.NORTH);
-        return aba;
+    // Uma ação que pode lançar exceção (usada para mostrar os erros que o sistema barra).
+    private interface Acao {
+        void executar() throws Exception;
     }
 
-    private void atualizarRestaurantes() {
-        restaurantesNaTabela = sistema.buscarRestaurantes(campoBusca.getText());
-        modeloRestaurantes.setRowCount(0);
-        for (Restaurante r : restaurantesNaTabela) {
-            String situacao;
-            if (!r.isRestauranteAberto()) {
-                situacao = "Fechado";
-            } else if (!sistema.podeReceberPedidos(r)) {
-                situacao = "Limite de pedidos atingido";
-            } else {
-                situacao = "Aberto";
+    // Executa a ação e mostra se deu certo ou qual erro o sistema devolveu.
+    private static void tentar(String descricao, Acao acao) {
+        try {
+            acao.executar();
+            System.out.println("[OK]  " + descricao);
+        } catch (Exception e) {
+            System.out.println("[BARRADO] " + descricao + " -> " + e.getMessage());
+        }
+    }
+
+    private static void titulo(String texto) {
+        System.out.println();
+        System.out.println("===== " + texto + " =====");
+    }
+
+    // Monta um texto só com os nomes dos itens, ex.: "Marmita, Suco".
+    private static String nomes(java.util.List<ItemCardapio> itens) {
+        String texto = "";
+        for (ItemCardapio item : itens) {
+            if (!texto.isEmpty()) {
+                texto += ", ";
             }
-            modeloRestaurantes.addRow(new Object[] { r.getNome(), r.getTipoComida(),
-                    r.getHorarioDeFuncionamento(), situacao, nota(r.calcularMediaDasNotas()) });
+            texto += item.getNome();
         }
-    }
-
-    // Cria um pedido novo no restaurante escolhido e vai para a aba "Fazer pedido".
-    private void comecarPedido() {
-        Restaurante restaurante = selecionado(tabelaRestaurantes, restaurantesNaTabela);
-        if (restaurante == null) {
-            return;
-        }
-        try {
-            pedidoAtual = sistema.criarPedido(cliente, restaurante); // barra restaurante fechado/lotado
-            campoCupom.setText("");
-            abas.setSelectedIndex(1);
-            atualizar();
-        } catch (ValidacaoException e) {
-            aviso(e.getMessage());
-        }
-    }
-
-    // Aba fazer pedido
-
-    private JPanel criarAbaPedido() {
-        tituloPedido.setFont(tituloPedido.getFont().deriveFont(Font.BOLD, 14f));
-        resumo.setEditable(false);
-        resumo.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-
-        JButton botaoAdicionar = new JButton("Adicionar ao pedido");
-        JButton botaoCupom = new JButton("Aplicar cupom");
-        JButton botaoConfirmar = new JButton("Confirmar e pagar");
-        JButton botaoCancelar = new JButton("Cancelar pedido");
-        botaoAdicionar.addActionListener(e -> adicionarItem());
-        botaoCupom.addActionListener(e -> aplicarCupom());
-        botaoConfirmar.addActionListener(e -> confirmarPedido());
-        botaoCancelar.addActionListener(e -> cancelarPedido());
-
-        JPanel esquerda = new JPanel(new BorderLayout(6, 6));
-        esquerda.add(new JLabel("Cardapio (pratos do dia primeiro; so itens disponiveis)"), BorderLayout.NORTH);
-        esquerda.add(new JScrollPane(tabelaCardapio), BorderLayout.CENTER);
-        JPanel adicionar = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        adicionar.add(new JLabel("Quantidade:"));
-        adicionar.add(quantidade);
-        adicionar.add(botaoAdicionar);
-        esquerda.add(adicionar, BorderLayout.SOUTH);
-
-        JPanel direita = new JPanel(new BorderLayout(6, 6));
-        direita.add(new JLabel("Resumo do pedido"), BorderLayout.NORTH);
-        direita.add(new JScrollPane(resumo), BorderLayout.CENTER);
-        JPanel acoes = new JPanel(new GridLayout(0, 1, 4, 4));
-        JPanel cupom = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        cupom.add(new JLabel("Cupom:"));
-        cupom.add(campoCupom);
-        cupom.add(botaoCupom);
-        acoes.add(cupom);
-        JPanel finais = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        finais.add(botaoConfirmar);
-        finais.add(botaoCancelar);
-        acoes.add(finais);
-        direita.add(acoes, BorderLayout.SOUTH);
-
-        JSplitPane divisao = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, esquerda, direita);
-        divisao.setResizeWeight(0.6);
-
-        JPanel aba = new JPanel(new BorderLayout(8, 8));
-        aba.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        aba.add(tituloPedido, BorderLayout.NORTH);
-        aba.add(divisao, BorderLayout.CENTER);
-        return aba;
-    }
-
-    private void atualizarPedidoAtual() {
-        modeloCardapio.setRowCount(0);
-        itensNaTabela = new ArrayList<>();
-        if (pedidoAtual == null) {
-            tituloPedido.setText("Escolha um restaurante na aba Restaurantes.");
-            resumo.setText("");
-            return;
-        }
-        Restaurante restaurante = pedidoAtual.getRestaurante();
-        tituloPedido.setText("Pedido em " + restaurante.getNome() + "  (seu saldo: " + dinheiro(cliente.getSaldo()) + ")");
-
-        // pratos do dia primeiro, depois os outros itens disponíveis
-        for (ItemCardapio item : restaurante.getItensDisponiveis()) {
-            if (item.isEhPratoDoDia()) {
-                itensNaTabela.add(item);
-            }
-        }
-        for (ItemCardapio item : restaurante.getItensDisponiveis()) {
-            if (!item.isEhPratoDoDia()) {
-                itensNaTabela.add(item);
-            }
-        }
-        for (ItemCardapio item : itensNaTabela) {
-            modeloCardapio.addRow(new Object[] { item.getSecao(), item.getNome(), item.getDescricao(),
-                    dinheiro(item.getPreco()), item.isEhPratoDoDia() ? "Prato do dia" : "" });
-        }
-        resumo.setText(pedidoAtual.gerarResumo());
-    }
-
-    private void adicionarItem() {
-        if (pedidoAtual == null) {
-            aviso("Escolha um restaurante primeiro.");
-            return;
-        }
-        ItemCardapio item = selecionado(tabelaCardapio, itensNaTabela);
-        if (item == null) {
-            return;
-        }
-        try {
-            pedidoAtual.adicionarItem(item, (Integer) quantidade.getValue());
-            quantidade.setValue(1);
-            atualizarPedidoAtual();
-        } catch (ValidacaoException e) {
-            aviso(e.getMessage());
-        }
-    }
-
-    private void aplicarCupom() {
-        if (pedidoAtual == null) {
-            aviso("Escolha um restaurante primeiro.");
-            return;
-        }
-        try {
-            // busca o cupom no restaurante e aplica: o desconto depende do tipo do cupom (polimorfismo)
-            pedidoAtual.aplicarCupom(pedidoAtual.getRestaurante().buscarCupom(campoCupom.getText().trim()));
-            atualizarPedidoAtual();
-        } catch (ValidacaoException e) {
-            aviso(e.getMessage());
-        }
-    }
-
-    private void confirmarPedido() {
-        if (pedidoAtual == null) {
-            aviso("Escolha um restaurante primeiro.");
-            return;
-        }
-        int resposta = JOptionPane.showConfirmDialog(this, pedidoAtual.gerarResumo() + "\n\nConfirmar e pagar?",
-                "Confirmar pedido", JOptionPane.YES_NO_OPTION);
-        if (resposta != JOptionPane.YES_OPTION) {
-            return;
-        }
-        try {
-            sistema.confirmarPedido(pedidoAtual);
-            mensagem("Pedido " + pedidoAtual.getID() + " confirmado! Codigo de entrega: "
-                    + pedidoAtual.getCodigoEntrega() + "\nInforme esse codigo ao motoboy na entrega.");
-            pedidoAtual = null;
-            abas.setSelectedIndex(2); // vai para "Meus pedidos"
-            atualizar();
-        } catch (SaldoInsuficienteException e) {
-            aviso(e.getMessage() + "\nAdicione credito na aba Carteira.");
-        } catch (ValidacaoException e) {
-            aviso(e.getMessage());
-        }
-    }
-
-    private void cancelarPedido() {
-        pedidoAtual = null; // o pedido ainda não foi pago, então é só descartar
-        atualizar();
-    }
-
-    // Aba meus pedidos
-
-    private JPanel criarAbaMeusPedidos() {
-        JButton botaoResumo = new JButton("Ver resumo");
-        JButton botaoGorjeta = new JButton("Dar gorjeta");
-        JButton botaoAvaliar = new JButton("Avaliar restaurante e motoboy");
-        botaoResumo.addActionListener(e -> verResumo());
-        botaoGorjeta.addActionListener(e -> darGorjeta());
-        botaoAvaliar.addActionListener(e -> avaliar());
-        return abaComTabela(tabelaPedidos, botaoResumo, botaoGorjeta, botaoAvaliar);
-    }
-
-    private void atualizarMeusPedidos() {
-        pedidosNaTabela = sistema.getPedidosDoUsuario(cliente); // os que aguardam ação vêm primeiro
-        modeloPedidos.setRowCount(0);
-        for (Pedido p : pedidosNaTabela) {
-            modeloPedidos.addRow(new Object[] { p.getID(), p.getRestaurante().getNome(), p.getSituacao(),
-                    dinheiro(p.getValorTotal()), p.getCodigoEntrega(),
-                    p.getMotoboy() == null ? "-" : p.getMotoboy().getNome() });
-        }
-    }
-
-    private void verResumo() {
-        Pedido pedido = selecionado(tabelaPedidos, pedidosNaTabela);
-        if (pedido != null) {
-            mensagem(pedido.gerarResumo() + "\n\nSituacao: " + pedido.getSituacao());
-        }
-    }
-
-    private void darGorjeta() {
-        Pedido pedido = selecionado(tabelaPedidos, pedidosNaTabela);
-        if (pedido == null) {
-            return;
-        }
-        Double valor = pedirValor("Valor da gorjeta para o motoboy (R$):");
-        if (valor == null) {
-            return;
-        }
-        try {
-            pedido.darGorjeta(valor); // só depois de entregue; sai do saldo
-            mensagem("Gorjeta enviada. Saldo atual: " + dinheiro(cliente.getSaldo()));
-            atualizar();
-        } catch (SaldoInsuficienteException e) {
-            aviso(e.getMessage());
-        } catch (ValidacaoException e) {
-            aviso(e.getMessage());
-        }
-    }
-
-    private void avaliar() {
-        Pedido pedido = selecionado(tabelaPedidos, pedidosNaTabela);
-        if (pedido == null) {
-            return;
-        }
-        if (!pedido.isEntregue()) {
-            aviso("So e possivel avaliar depois que o pedido for entregue.");
-            return;
-        }
-        JComboBox<Integer> notaRestaurante = new JComboBox<>(new Integer[] { 5, 4, 3, 2, 1 });
-        JComboBox<Integer> notaMotoboy = new JComboBox<>(new Integer[] { 5, 4, 3, 2, 1 });
-        JTextField comentario = new JTextField();
-        JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
-        form.add(new JLabel("Nota do restaurante (1 a 5)"));
-        form.add(notaRestaurante);
-        form.add(new JLabel("Nota do motoboy (1 a 5)"));
-        form.add(notaMotoboy);
-        form.add(new JLabel("Comentario"));
-        form.add(comentario);
-        int resposta = JOptionPane.showConfirmDialog(this, form, "Avaliar pedido " + pedido.getID(),
-                JOptionPane.OK_CANCEL_OPTION);
-        if (resposta != JOptionPane.OK_OPTION) {
-            return;
-        }
-        try {
-            pedido.getRestaurante().adicionarAvaliacao(new Avaliacao("A-" + pedido.getID() + "-R", pedido.getID(),
-                    cliente.getId(), cliente.getId(), Usuario.TIPO_RESTAURANTE,
-                    (Integer) notaRestaurante.getSelectedItem(), comentario.getText()));
-            pedido.getMotoboy().adicionarAvaliacao(new Avaliacao("A-" + pedido.getID() + "-M", pedido.getID(),
-                    cliente.getId(), cliente.getId(), Usuario.TIPO_MOTOBOY,
-                    (Integer) notaMotoboy.getSelectedItem(), comentario.getText()));
-            mensagem("Obrigado pela avaliacao!");
-            atualizar();
-        } catch (ValidacaoException e) {
-            aviso(e.getMessage()); // ex.: pedido já avaliado
-        }
-    }
-
-    // Aba carteira
-
-    private JPanel criarAbaCarteira() {
-        saldo.setFont(saldo.getFont().deriveFont(Font.BOLD, 22f));
-        JButton botaoCredito = new JButton("Adicionar credito");
-        botaoCredito.addActionListener(e -> adicionarCredito());
-        JPanel aba = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 16));
-        aba.add(saldo);
-        aba.add(botaoCredito);
-        return aba;
-    }
-
-    // A recarga é simulada, como pede o enunciado (sem meio de pagamento real).
-    private void adicionarCredito() {
-        Double valor = pedirValor("Quanto deseja adicionar ao saldo (R$)?");
-        if (valor == null) {
-            return;
-        }
-        try {
-            cliente.adicionarCredito(valor);
-            atualizar();
-        } catch (ValidacaoException e) {
-            aviso(e.getMessage());
-        }
-    }
-
-    // Métodos da classe mãe
-
-    @Override
-    public void atualizar() {
-        atualizarParteComum();
-        atualizarRestaurantes();
-        atualizarPedidoAtual();
-        atualizarMeusPedidos();
-        saldo.setText("Saldo: " + dinheiro(cliente.getSaldo()));
-    }
-
-    @Override
-    protected String textoDoTopo() {
-        return "  |  Saldo: " + dinheiro(cliente.getSaldo());
+        return texto;
     }
 }

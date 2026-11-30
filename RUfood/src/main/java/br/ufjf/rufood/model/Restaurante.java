@@ -200,13 +200,25 @@ public class Restaurante extends Usuario implements Avaliavel {
         return new ArrayList<>(cupons);
     }
 
-    public void adicionarAvaliacao(Avaliacao novaAvaliacao) throws ValidacaoException{
-        if(novaAvaliacao == null){
+    // Recebe o proprio Pedido junto com a avaliacao, porque so com o id do pedido (que fica dentro
+    // da Avaliacao) nao da pra saber se ele ja foi entregue. Assim a regra fica aqui no modelo
+    // e vale para qualquer parte do programa, nao so para a tela do cliente.
+    public void adicionarAvaliacao(Pedido pedido, Avaliacao novaAvaliacao) throws ValidacaoException{
+        if(pedido == null || novaAvaliacao == null){
             throw new ValidacaoException("Avaliacao invalida.");
         }
         novaAvaliacao.validar();
         if(tipoDeUsuario().equals(novaAvaliacao.getTipoAvaliado()) == false){ //lança exceção quando o tipo da avaliação não é o mesmo do tipo do que está sendo avaliado
             throw new ValidacaoException("Avaliador possui tipo distinto da tentativa de avaliacao.");
+        }
+        if(pedido.getRestaurante() == null || pedido.getRestaurante().getId().equals(getId()) == false){ // o pedido precisa ser deste restaurante
+            throw new ValidacaoException("Esse pedido nao e deste restaurante.");
+        }
+        if(pedido.getID().equals(novaAvaliacao.getIdPedidoAvaliado()) == false){
+            throw new ValidacaoException("A avaliacao nao corresponde a esse pedido.");
+        }
+        if(pedido.isEntregue() == false){ // regra do enunciado: so avalia depois da entrega
+            throw new ValidacaoException("So e possivel avaliar depois que o pedido for entregue.");
         }
         for(Avaliacao avaliacoesJaFeitas : avaliacoes){
             if(avaliacoesJaFeitas.getIdPedidoAvaliado().equals(novaAvaliacao.getIdPedidoAvaliado())){
