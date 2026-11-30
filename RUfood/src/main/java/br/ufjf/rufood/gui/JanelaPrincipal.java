@@ -12,6 +12,7 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import br.ufjf.rufood.model.Cliente;
 import br.ufjf.rufood.model.Usuario;
 import br.ufjf.rufood.service.RUfoodSistema;
 
@@ -21,11 +22,13 @@ public class JanelaPrincipal extends JFrame {
 
     private static final String LOGIN = "login";
     private static final String CADASTRO = "cadastro";
+    private static final String USUARIO = "usuario";
 
     private final RUfoodSistema sistema;
     private final CardLayout cartoes = new CardLayout();
     private final JPanel conteudo = new JPanel(cartoes);
     private final TelaLogin telaLogin;
+    private TelaUsuario telaUsuario; // tela de quem esta logado agora
 
     public JanelaPrincipal(RUfoodSistema sistema) {
         super("RUFood");
@@ -61,11 +64,31 @@ public class JanelaPrincipal extends JFrame {
         cartoes.show(conteudo, CADASTRO);
     }
 
-    // Chamado quando o login da certo.
-    // Por enquanto so mostra quem entrou; as telas de cada usuario vem nos proximos commits.
+    // Chamado quando o login da certo: abre a tela do tipo de usuario que entrou.
     public void entrar(Usuario usuario) {
-        JOptionPane.showMessageDialog(this, "Bem-vindo, " + usuario.getNome() + "!\nVoce entrou como "
-                + usuario.tipoDeUsuario() + ".");
+        if (!(usuario instanceof Cliente)) {
+            JOptionPane.showMessageDialog(this, "Bem-vindo, " + usuario.getNome() + "!\nVoce entrou como "
+                    + usuario.tipoDeUsuario() + ".");
+            telaLogin.limpar();
+            return;
+        }
+        if (telaUsuario != null) {
+            conteudo.remove(telaUsuario);
+        }
+        telaUsuario = new TelaCliente(this, (Cliente) usuario);
+        conteudo.add(telaUsuario, USUARIO);
+        telaUsuario.atualizar();
+        cartoes.show(conteudo, USUARIO);
+        telaUsuario.mostrarPedidosAguardandoAcao(); // o enunciado pede pra mostrar isso primeiro
+    }
+
+    // botao Sair: fecha a tela do usuario e volta pro login
+    public void sair() {
+        if (telaUsuario != null) {
+            conteudo.remove(telaUsuario);
+            telaUsuario = null;
+        }
         telaLogin.limpar();
+        mostrarLogin();
     }
 }
