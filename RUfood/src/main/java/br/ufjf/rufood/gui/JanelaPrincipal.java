@@ -9,10 +9,11 @@ import java.awt.CardLayout;
 import java.awt.Dimension;
 
 import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import br.ufjf.rufood.model.Cliente;
+import br.ufjf.rufood.model.Motoboy;
+import br.ufjf.rufood.model.Restaurante;
 import br.ufjf.rufood.model.Usuario;
 import br.ufjf.rufood.service.RUfoodSistema;
 
@@ -65,21 +66,28 @@ public class JanelaPrincipal extends JFrame {
     }
 
     // Chamado quando o login da certo: abre a tela do tipo de usuario que entrou.
+    // A variavel e do tipo TelaUsuario (a classe abstrata), mas o objeto e uma
+    // TelaCliente, TelaRestaurante ou TelaMotoboy. Isso e polimorfismo.
     public void entrar(Usuario usuario) {
-        if (!(usuario instanceof Cliente)) {
-            JOptionPane.showMessageDialog(this, "Bem-vindo, " + usuario.getNome() + "!\nVoce entrou como "
-                    + usuario.tipoDeUsuario() + ".");
-            telaLogin.limpar();
-            return;
-        }
         if (telaUsuario != null) {
             conteudo.remove(telaUsuario);
         }
-        telaUsuario = new TelaCliente(this, (Cliente) usuario);
+        telaUsuario = criarTela(usuario);
         conteudo.add(telaUsuario, USUARIO);
         telaUsuario.atualizar();
         cartoes.show(conteudo, USUARIO);
         telaUsuario.mostrarPedidosAguardandoAcao(); // o enunciado pede pra mostrar isso primeiro
+    }
+
+    // escolhe qual tela criar de acordo com o tipo do usuario
+    private TelaUsuario criarTela(Usuario usuario) {
+        if (usuario instanceof Restaurante) {
+            return new TelaRestaurante(this, (Restaurante) usuario);
+        }
+        if (usuario instanceof Motoboy) {
+            return new TelaMotoboy(this, (Motoboy) usuario);
+        }
+        return new TelaCliente(this, (Cliente) usuario);
     }
 
     // botao Sair: fecha a tela do usuario e volta pro login
