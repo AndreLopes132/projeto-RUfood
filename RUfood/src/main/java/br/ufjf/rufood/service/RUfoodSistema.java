@@ -5,6 +5,7 @@
 
 package br.ufjf.rufood.service;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +17,7 @@ import br.ufjf.rufood.model.Motoboy;
 import br.ufjf.rufood.model.Pedido;
 import br.ufjf.rufood.model.Restaurante;
 import br.ufjf.rufood.model.Usuario;
+import br.ufjf.rufood.persistence.DadosSistema;
 import br.ufjf.rufood.persistence.PersistenciaJson;
 
 // Classe central do RUFood: guarda todos os usuários e pedidos do sistema e faz as operações
@@ -311,4 +313,59 @@ public class RUfoodSistema {
     public List<Pedido> getPedidos() {
         return new ArrayList<>(pedidos);
     }
+
+    // ===================== PERSISTÊNCIA EM ARQUIVO =====================
+
+    public boolean temArquivoSalvo() {
+        return persistencia.arquivoExiste();
+    }
+
+    public void salvarDados() throws IOException {
+        DadosSistema dados = new DadosSistema(usuarios, pedidos, new ArrayList<>(), contadorPedidos);
+        persistencia.salvar(dados);
+    }
+
+    public void carregarDados() throws IOException {
+        DadosSistema dados = persistencia.carregar();
+        this.usuarios = (dados.getUsuarios() != null) ? dados.getUsuarios() : new ArrayList<>();
+        this.pedidos = (dados.getPedidos() != null) ? dados.getPedidos() : new ArrayList<>();
+        this.contadorPedidos = dados.getContadorPedidos();
+
+        // Religar referências: evita que o pedido aponte para uma cópia separada do usuário
+        for (Pedido pedido : this.pedidos) {
+            Cliente clienteReal = (Cliente) buscarUsuarioPorIdOuNull(pedido.getCliente().getId());
+            Restaurante restauranteReal = (Restaurante) buscarUsuarioPorIdOuNull(pedido.getRestaurante().getId());
+            Motoboy motoboyReal = (pedido.getMotoboy() != null)
+                    ? (Motoboy) buscarUsuarioPorIdOuNull(pedido.getMotoboy().getId())
+                    : null;
+
+            pedido.religarUsuarios(clienteReal, restauranteReal, motoboyReal);
+
+            // Garante que o contador seja pelo menos o maior número de pedido carregado
+            atualizarContadorSeNecessario(pedido.getID());
+        }
+    }
+
+    private Usuario buscarUsuarioPorIdOuNull(String id) {
+        for (Usuario u : usuarios) {
+            if (u.getId().equals(id)) {
+                return u;
+            }
+        }
+        return null;
+    }
+
+    private void atualizarContadorSeNecessario(String idPedido) {
+        if (idPedido != null && idPedido.startsWith("P")) {
+            try {
+                int numero = Integer.parseInt(idPedido.substring(1));
+                if (numero > this.contadorPedidos) {
+                    this.contadorPedidos = numero;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+    }
+
+
 }

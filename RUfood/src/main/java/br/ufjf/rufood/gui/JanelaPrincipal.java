@@ -7,6 +7,9 @@ package br.ufjf.rufood.gui;
 
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.IOException;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -40,11 +43,29 @@ public class JanelaPrincipal extends JFrame {
         conteudo.add(new TelaCadastro(this), CADASTRO);
         setContentPane(conteudo);
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                salvarDados();
+                dispose();
+                System.exit(0);
+            }
+        });
+
         setMinimumSize(new Dimension(900, 600));
         setSize(1050, 680);
         setLocationRelativeTo(null); // abre no meio da tela
         mostrarLogin();
+    }
+
+    public void salvarDados() {
+        try {
+            sistema.salvarDados();
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Erro ao salvar os dados: " + ex.getMessage(),
+                    "Erro de Persistência", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     public RUfoodSistema getSistema() {

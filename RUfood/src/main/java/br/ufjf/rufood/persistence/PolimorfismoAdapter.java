@@ -1,8 +1,14 @@
+// Abel Gomes da Silva - 202535040
+// André Silva Lopes - 202576022
+// Artur Barcelos Damasceno - 202576038
+// Lucas Grassano Dias Gonçalves - 202535026
+
 package br.ufjf.rufood.persistence;
 
 import com.google.gson.*;
 import java.lang.reflect.Type;
 
+// Preserva o tipo concreto de subclasses abstratas (Usuario e Cupom) na serialização JSON
 public class PolimorfismoAdapter<T> implements JsonSerializer<T>, JsonDeserializer<T> {
     private static final String CAMPO_TIPO = "tipoClasse";
 
@@ -24,6 +30,7 @@ public class PolimorfismoAdapter<T> implements JsonSerializer<T>, JsonDeserializ
         }
 
         try {
+            // Instancia a subclasse original via reflexão dinâmica
             Class<?> clazz = Class.forName(tipoElement.getAsString());
             return context.deserialize(jsonObject, clazz);
         } catch (ClassNotFoundException e) {

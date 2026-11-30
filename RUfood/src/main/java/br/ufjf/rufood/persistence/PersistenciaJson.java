@@ -1,3 +1,8 @@
+// Abel Gomes da Silva - 202535040
+// André Silva Lopes - 202576022
+// Artur Barcelos Damasceno - 202576038
+// Lucas Grassano Dias Gonçalves - 202535026
+
 package br.ufjf.rufood.persistence;
 
 import br.ufjf.rufood.model.Usuario;
@@ -11,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class PersistenciaJson {
     private final Path caminhoArquivo;
@@ -25,9 +31,14 @@ public class PersistenciaJson {
         this.gson = new GsonBuilder()
                 .setPrettyPrinting()
                 .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
+                .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
                 .registerTypeAdapter(Usuario.class, new PolimorfismoAdapter<Usuario>())
                 .registerTypeAdapter(Cupom.class, new PolimorfismoAdapter<Cupom>())
                 .create();
+    }
+
+    public boolean arquivoExiste() {
+        return Files.exists(caminhoArquivo);
     }
 
     public void salvar(DadosSistema dados) throws IOException {
