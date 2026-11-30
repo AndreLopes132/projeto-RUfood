@@ -20,6 +20,17 @@ public class ValidadorUtil {
         }
     }
 
+    // Confere o formato basico de um e-mail: algo antes e depois do @, sem espaços (ex.: ana@email.com).
+    public static void validarEmail(String email) throws ValidacaoException {
+        validarTextoObrigatorio(email, "Email");
+        String texto = email.trim();
+        int posicaoArroba = texto.indexOf('@');
+        if (posicaoArroba <= 0 || posicaoArroba == texto.length() - 1
+                || texto.indexOf('@', posicaoArroba + 1) != -1 || texto.contains(" ")) {
+            throw new ValidacaoException("E-mail invalido. Use o formato nome@dominio.com");
+        }
+    }
+
     public static boolean isCpfValido(String cpf) {
         if (cpf == null) { return false; }
 

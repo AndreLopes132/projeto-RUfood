@@ -42,7 +42,11 @@ public abstract class Usuario implements Identificavel, Validavel {
         if(this.email == null || this.senha == null) {
             return false;
         }
-        boolean emailAutenticado = this.email.equals(emailInformado);
+        if(emailInformado == null) {
+            return false;
+        }
+        // o e-mail não diferencia maiúsculas de minúsculas (igual ao cadastro, que já não deixa repetir assim)
+        boolean emailAutenticado = this.email.equalsIgnoreCase(emailInformado.trim());
         boolean senhaAutenticado = this.senha.equals(senhaInformado);
         return emailAutenticado && senhaAutenticado;
     }
@@ -53,7 +57,7 @@ public abstract class Usuario implements Identificavel, Validavel {
         if(this.nome.trim().length() <= 1) {
             throw new ValidacaoException("O nome deve possuir mais de um caractere.");
         }
-        ValidadorUtil.validarTextoObrigatorio(email, "Email");
+        ValidadorUtil.validarEmail(email);
         ValidadorUtil.validarTextoObrigatorio(senha, "Senha");
         if(endereco == null) {
             throw new ValidacaoException("O endereço deve ser preenchido.");

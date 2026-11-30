@@ -28,6 +28,7 @@ public class RUfoodSistema {
     private List<Usuario> usuarios = new ArrayList<>();
     private List<Pedido> pedidos = new ArrayList<>(); // só pedidos já confirmados (pagos)
     private int contadorPedidos = 0; // usado para gerar o id dos pedidos: P1, P2, P3...
+    private int contadorUsuarios = 0; // usado para gerar o id dos usuários: U1, U2, U3... (nunca volta)
     private final PersistenciaJson persistencia = new PersistenciaJson();
 
     // ===================== USUÁRIOS =====================
@@ -41,8 +42,14 @@ public class RUfoodSistema {
         usuario.validar(); // cada tipo de usuário valida do seu jeito (CPF, CNPJ, frete...)
 
         for (Usuario existente : usuarios) {
-            if (existente.getEmail().equalsIgnoreCase(usuario.getEmail())) {
+            if (existente.getEmail().equalsIgnoreCase(usuario.getEmail().trim())) {
                 throw new ValidacaoException("Ja existe um usuario com o e-mail " + usuario.getEmail() + ".");
+            }
+            // dois usuários do MESMO tipo não podem ter o mesmo CPF/CNPJ
+            // (a mesma pessoa pode ter uma conta de Cliente e outra de Motoboy)
+            if (existente.getClass() == usuario.getClass()
+                    && documentoDe(existente).equals(documentoDe(usuario))) {
+                throw new ValidacaoException("Ja existe um " + usuario.tipoDeUsuario() + " com esse CPF/CNPJ.");
             }
         }
 
@@ -50,13 +57,28 @@ public class RUfoodSistema {
         usuarios.add(usuario);
     }
 
-    // Gera um id que ainda não existe: U1, U2, U3...
-    private String gerarIdUsuario() {
-        int numero = usuarios.size() + 1;
-        while (existeUsuarioComId("U" + numero)) {
-            numero++;
+    // Devolve só os números do CPF (Cliente e Motoboy) ou do CNPJ (Restaurante),
+    // assim "529.982.247-25" e "52998224725" contam como o mesmo documento.
+    private String documentoDe(Usuario usuario) {
+        String documento = "";
+        if (usuario instanceof Cliente) {
+            documento = ((Cliente) usuario).getCpf();
+        } else if (usuario instanceof Motoboy) {
+            documento = ((Motoboy) usuario).getCpf();
+        } else if (usuario instanceof Restaurante) {
+            documento = ((Restaurante) usuario).getCnpj();
         }
-        return "U" + numero;
+        return documento.replaceAll("\\D", "");
+    }
+
+    // Gera um id novo: U1, U2, U3...
+    // Usa um contador que só aumenta (e é salvo no arquivo). Assim o id de uma conta excluída
+    // nunca é dado para outra pessoa, que passaria a "herdar" os pedidos antigos dela.
+    private String gerarIdUsuario() {
+        do {
+            contadorUsuarios++;
+        } while (existeUsuarioComId("U" + contadorUsuarios));
+        return "U" + contadorUsuarios;
     }
 
     private boolean existeUsuarioComId(String id) {
@@ -101,7 +123,7 @@ public class RUfoodSistema {
         if (nome.trim().length() <= 1) {
             throw new ValidacaoException("O nome deve possuir mais de um caractere.");
         }
-        ValidadorUtil.validarTextoObrigatorio(email, "Email");
+        ValidadorUtil.validarEmail(email);
         ValidadorUtil.validarTextoObrigatorio(senha, "Senha");
         if (endereco == null) {
             throw new ValidacaoException("O endereço deve ser preenchido.");
@@ -321,7 +343,7 @@ public class RUfoodSistema {
     }
 
     public void salvarDados() throws IOException {
-        DadosSistema dados = new DadosSistema(usuarios, pedidos, new ArrayList<>(), contadorPedidos);
+        DadosSistema dados = new DadosSistema(usuarios, pedidos, contadorPedidos, contadorUsuarios);
         persistencia.salvar(dados);
     }
 
@@ -330,6 +352,13 @@ public class RUfoodSistema {
         this.usuarios = (dados.getUsuarios() != null) ? dados.getUsuarios() : new ArrayList<>();
         this.pedidos = (dados.getPedidos() != null) ? dados.getPedidos() : new ArrayList<>();
         this.contadorPedidos = dados.getContadorPedidos();
+        this.contadorUsuarios = dados.getContadorUsuarios();
+
+        // Arquivos salvos antes de existir o contador de usuários vêm com 0:
+        // nesse caso o contador começa a partir do maior id que já existe.
+        for (Usuario usuario : this.usuarios) {
+            contadorUsuarios = Math.max(contadorUsuarios, numeroDoId(usuario.getId(), "U"));
+        }
 
         // Religar referências: evita que o pedido aponte para uma cópia separada do usuário
         for (Pedido pedido : this.pedidos) {
@@ -341,8 +370,14 @@ public class RUfoodSistema {
 
             pedido.religarUsuarios(clienteReal, restauranteReal, motoboyReal);
 
-            // Garante que o contador seja pelo menos o maior número de pedido carregado
-            atualizarContadorSeNecessario(pedido.getID());
+            // Garante que os contadores sejam pelo menos o maior número já usado
+            // (inclusive ids de contas que já foram excluídas, mas ainda aparecem nos pedidos)
+            contadorPedidos = Math.max(contadorPedidos, numeroDoId(pedido.getID(), "P"));
+            contadorUsuarios = Math.max(contadorUsuarios, numeroDoId(pedido.getCliente().getId(), "U"));
+            contadorUsuarios = Math.max(contadorUsuarios, numeroDoId(pedido.getRestaurante().getId(), "U"));
+            if (pedido.getMotoboy() != null) {
+                contadorUsuarios = Math.max(contadorUsuarios, numeroDoId(pedido.getMotoboy().getId(), "U"));
+            }
         }
     }
 
@@ -355,15 +390,15 @@ public class RUfoodSistema {
         return null;
     }
 
-    private void atualizarContadorSeNecessario(String idPedido) {
-        if (idPedido != null && idPedido.startsWith("P")) {
-            try {
-                int numero = Integer.parseInt(idPedido.substring(1));
-                if (numero > this.contadorPedidos) {
-                    this.contadorPedidos = numero;
-                }
-            } catch (NumberFormatException ignored) {
-            }
+    // Tira o número de um id, ex.: "P12" -> 12 e "U3" -> 3. Se o id estiver fora desse formato, devolve 0.
+    private int numeroDoId(String id, String prefixo) {
+        if (id == null || !id.startsWith(prefixo)) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(id.substring(prefixo.length()));
+        } catch (NumberFormatException e) {
+            return 0;
         }
     }
 
