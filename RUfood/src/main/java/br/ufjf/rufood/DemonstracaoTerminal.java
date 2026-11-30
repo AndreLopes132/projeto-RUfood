@@ -24,7 +24,7 @@ import br.ufjf.rufood.service.RUfoodSistema;
 // Demonstração do RUFood no terminal, enquanto a interface gráfica não fica pronta.
 // Simula o caminho completo de um pedido, usando a classe central RUfoodSistema,
 // e mostra os erros que o sistema barra (tratamento de exceções).
-public class Main {
+public class DemonstracaoTerminal {
 
     public static void main(String[] args) {
         try {
