@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### RUfood ###
+# arquivo onde o programa salva os dados; cada um tem o seu, nao vai pro GitHub
+dados/
