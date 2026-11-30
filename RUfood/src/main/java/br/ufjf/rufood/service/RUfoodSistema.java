@@ -15,6 +15,7 @@ import br.ufjf.rufood.model.Motoboy;
 import br.ufjf.rufood.model.Pedido;
 import br.ufjf.rufood.model.Restaurante;
 import br.ufjf.rufood.model.Usuario;
+import br.ufjf.rufood.persistence.PersistenciaJson;
 
 // Classe central do RUFood: guarda todos os usuários e pedidos do sistema e faz as operações
 // que envolvem mais de um objeto (cadastro, login, busca de restaurantes, pedidos...).
@@ -24,6 +25,7 @@ public class RUfoodSistema {
     private List<Usuario> usuarios = new ArrayList<>();
     private List<Pedido> pedidos = new ArrayList<>(); // só pedidos já confirmados (pagos)
     private int contadorPedidos = 0; // usado para gerar o id dos pedidos: P1, P2, P3...
+    private final PersistenciaJson persistencia = new PersistenciaJson();
 
     // ===================== USUÁRIOS =====================
 
