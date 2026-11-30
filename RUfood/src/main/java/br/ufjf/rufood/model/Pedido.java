@@ -381,4 +381,17 @@ public class Pedido {
         return "Pedido #" + id + " - " + restaurante.getNome() + " - " + situacao;
     }
 
+
+    // Reconecta os usuários reais da lista do sistema após carregar do arquivo JSON
+    public void religarUsuarios(Cliente clienteReal, Restaurante restauranteReal, Motoboy motoboyReal) {
+        if (clienteReal != null) {
+            this.cliente = clienteReal;
+        }
+        if (restauranteReal != null) {
+            this.restaurante = restauranteReal;
+        }
+        if (motoboyReal != null) {
+            this.motoboy = motoboyReal;
+        }
+    }
 }
