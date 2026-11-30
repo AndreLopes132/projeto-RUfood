@@ -132,11 +132,11 @@ public class DemonstracaoTerminal {
             pedido.darGorjeta(5.0);
             System.out.printf("Gorjeta de R$ 5,00 paga. Saldo do cliente: R$ %.2f%n", cliente.getSaldo());
 
-            ru.adicionarAvaliacao(new Avaliacao("A1", pedido.getID(), cliente.getId(), cliente.getId(),
+            ru.adicionarAvaliacao(pedido, new Avaliacao("A1", pedido.getID(), cliente.getId(), cliente.getId(),
                     Usuario.TIPO_RESTAURANTE, 5, "Comida otima"));
-            motoboy.adicionarAvaliacao(new Avaliacao("A2", pedido.getID(), cliente.getId(), cliente.getId(),
+            motoboy.adicionarAvaliacao(pedido, new Avaliacao("A2", pedido.getID(), cliente.getId(), cliente.getId(),
                     Usuario.TIPO_MOTOBOY, 4, "Chegou rapido"));
-            tentar("Avaliar com nota 7", () -> ru.adicionarAvaliacao(new Avaliacao("A3", "P99", cliente.getId(),
+            tentar("Avaliar com nota 7", () -> ru.adicionarAvaliacao(pedido, new Avaliacao("A3", pedido.getID(), cliente.getId(),
                     cliente.getId(), Usuario.TIPO_RESTAURANTE, 7, "")));
             System.out.println("Restaurante: " + ru.getNomeComNota() + " | Motoboy: " + motoboy.getNomeComNota());
 
@@ -153,6 +153,8 @@ public class DemonstracaoTerminal {
             segundo.adicionarItem(suco, 2);
             sistema.confirmarPedido(segundo);
             System.out.printf("Pedido %s pago. Saldo: R$ %.2f%n", segundo.getID(), cliente.getSaldo());
+            tentar("Avaliar um pedido que ainda nao foi entregue", () -> ru.adicionarAvaliacao(segundo,
+                    new Avaliacao("A4", segundo.getID(), cliente.getId(), cliente.getId(), Usuario.TIPO_RESTAURANTE, 5, "")));
             segundo.recusar();
             System.out.printf("Restaurante recusou. Saldo devolvido: R$ %.2f%n", cliente.getSaldo());
 
