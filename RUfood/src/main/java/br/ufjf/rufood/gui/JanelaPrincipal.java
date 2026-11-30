@@ -77,6 +77,7 @@ public class JanelaPrincipal extends JFrame {
 
     // volta pro login ja com o e-mail preenchido (usado depois de criar a conta)
     public void mostrarLogin(String email) {
+        salvarDados(); // acabou de criar uma conta nova, entao ja salva no arquivo
         telaLogin.preencherEmail(email);
         mostrarLogin();
     }
@@ -112,6 +113,7 @@ public class JanelaPrincipal extends JFrame {
 
     // botao Sair: fecha a tela do usuario e volta pro login
     public void sair() {
+        salvarDados(); // salva antes de sair (e tambem depois de excluir a conta)
         if (telaUsuario != null) {
             conteudo.remove(telaUsuario);
             telaUsuario = null;

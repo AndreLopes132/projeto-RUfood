@@ -127,6 +127,11 @@ public abstract class TelaUsuario extends JPanel {
         campoLogradouro.setText(endereco.getLogradouro());
         campoX.setText(String.valueOf(endereco.getX()));
         campoY.setText(String.valueOf(endereco.getY()));
+
+        // Toda acao das telas (aceitar, pagar, entregar, avaliar...) termina chamando atualizar(),
+        // e o atualizar() de cada tela passa por aqui. Entao salvar aqui garante que o arquivo
+        // fica sempre em dia, mesmo se o programa for fechado pelo botao Stop do IntelliJ.
+        janela.salvarDados();
     }
 
     private void salvarMeusDados() {

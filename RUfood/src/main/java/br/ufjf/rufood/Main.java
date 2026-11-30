@@ -17,18 +17,33 @@ import br.ufjf.rufood.service.RUfoodSistema;
 public class Main {
 
     public static void main(String[] args) {
+        RUfoodSistema sistema = iniciarSistema();
+        SwingUtilities.invokeLater(() -> new JanelaPrincipal(sistema).setVisible(true));
+    }
+
+    // Se ja existe o arquivo dados/rufood.json, carrega dele.
+    // Se nao existe (primeira vez que roda), cria os dados de exemplo e ja salva.
+    private static RUfoodSistema iniciarSistema() {
         RUfoodSistema sistema = new RUfoodSistema();
         try {
             if (sistema.temArquivoSalvo()) {
                 sistema.carregarDados();
-            } else {
-                DadosExemplo.carregar(sistema);
-                sistema.salvarDados();
+                return sistema;
             }
-        } catch (ValidacaoException | IOException e) {
-            JOptionPane.showMessageDialog(null, "Erro ao carregar dados do sistema: " + e.getMessage());
+        } catch (IOException | RuntimeException e) {
+            // RuntimeException pega o caso do arquivo estar estragado (a Gson lanca JsonSyntaxException).
+            // Nesse caso o programa nao fecha: avisa e comeca de novo com os dados de exemplo.
+            JOptionPane.showMessageDialog(null, "Nao foi possivel ler o arquivo de dados ("
+                    + e.getMessage() + ").\nO programa vai comecar com os dados de exemplo.");
+            sistema = new RUfoodSistema();
         }
 
-        SwingUtilities.invokeLater(() -> new JanelaPrincipal(sistema).setVisible(true));
+        try {
+            DadosExemplo.carregar(sistema);
+            sistema.salvarDados();
+        } catch (ValidacaoException | IOException e) {
+            JOptionPane.showMessageDialog(null, "Erro ao criar os dados de exemplo: " + e.getMessage());
+        }
+        return sistema;
     }
 }
