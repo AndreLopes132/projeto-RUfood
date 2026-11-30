@@ -18,7 +18,8 @@ public class ItemCardapio implements Validavel {
     private boolean ehPratoDoDia;
     private String secao;
 
-    public ItemCardapio(String id, String nome, String descricao, double preco, String secao){        this.id = id;
+    public ItemCardapio(String id, String nome, String descricao, double preco, String secao){
+        this.id = id;
         this.nome = nome;
         this.descricao = descricao;
         this.preco = preco;

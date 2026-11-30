@@ -256,6 +256,6 @@ public class Restaurante extends Usuario implements Avaliavel {
         if(media == 0.0) {
             return this.getNome() + " (novo)";
         }
-        return this.getNome() + " " + media;
+        return String.format("%s (%.1f)", getNome(), media);
     }
 }

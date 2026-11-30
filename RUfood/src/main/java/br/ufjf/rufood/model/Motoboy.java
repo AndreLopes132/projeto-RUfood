@@ -89,18 +89,6 @@ public class Motoboy extends Usuario implements Avaliavel {
         return new ArrayList<>(avaliacoes);
     }
 
-    public List<Pedido> listarPedidosDisponiveis(List<Pedido> todosOsPedidos) {
-        List<Pedido> disponiveis = new ArrayList<>();
-        if (todosOsPedidos == null) {
-            return disponiveis;
-        }
-        for (Pedido p : todosOsPedidos) {
-            if (p.isDisponivelParaEntrega() && aceitaPedido(p.getFrete(), p.getVolume())) {
-                disponiveis.add(p);
-            }
-        }
-        return disponiveis;
-    }
     public void assumirEntrega(Pedido pedido) throws ValidacaoException {
         if (pedido == null) {
             throw new ValidacaoException("Pedido inválido.");
@@ -146,14 +134,6 @@ public class Motoboy extends Usuario implements Avaliavel {
             }
         }
         return entregasDoDia;
-    }
-
-    public double calcularGanhoDiario(List<Pedido> todosOsPedidos, LocalDate data) throws ValidacaoException {
-        double total = 0.0;
-        for (Pedido p : listarEntregasPorDia(todosOsPedidos, data)) {
-            total += p.getFrete() + p.getGorjeta();
-        }
-        return total;
     }
 
     // ===================== ENTREGAS =====================
@@ -270,6 +250,6 @@ public class Motoboy extends Usuario implements Avaliavel {
         if(media == 0.0) {
             return this.getNome() + " (novo)";
         }
-        return this.getNome() + " " + media;
+        return String.format("%s (%.1f)", getNome(), media);
     }
 }
