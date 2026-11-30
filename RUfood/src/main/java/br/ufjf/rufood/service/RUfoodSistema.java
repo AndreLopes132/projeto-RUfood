@@ -11,6 +11,7 @@ import java.util.List;
 import br.ufjf.rufood.exceptions.SaldoInsuficienteException;
 import br.ufjf.rufood.exceptions.ValidacaoException;
 import br.ufjf.rufood.model.Cliente;
+import br.ufjf.rufood.model.Endereco;
 import br.ufjf.rufood.model.Motoboy;
 import br.ufjf.rufood.model.Pedido;
 import br.ufjf.rufood.model.Restaurante;
@@ -85,6 +86,37 @@ public class RUfoodSistema {
             }
         }
         usuarios.remove(usuario);
+    }
+
+    // Edita os dados que todo usuário tem (nome, e-mail, senha e endereço).
+    // Confere tudo antes de mudar, assim se algum dado estiver errado nada é alterado.
+    public void editarUsuario(Usuario usuario, String nome, String email, String senha, Endereco endereco)
+            throws ValidacaoException {
+        if (usuario == null) {
+            throw new ValidacaoException("Usuario invalido.");
+        }
+        ValidadorUtil.validarTextoObrigatorio(nome, "Nome");
+        if (nome.trim().length() <= 1) {
+            throw new ValidacaoException("O nome deve possuir mais de um caractere.");
+        }
+        ValidadorUtil.validarTextoObrigatorio(email, "Email");
+        ValidadorUtil.validarTextoObrigatorio(senha, "Senha");
+        if (endereco == null) {
+            throw new ValidacaoException("O endereço deve ser preenchido.");
+        }
+        endereco.validar();
+
+        // não pode usar um e-mail que já é de outra pessoa
+        for (Usuario outro : usuarios) {
+            if (outro != usuario && outro.getEmail().equalsIgnoreCase(email.trim())) {
+                throw new ValidacaoException("Ja existe um usuario com o e-mail " + email.trim() + ".");
+            }
+        }
+
+        usuario.setNome(nome.trim());
+        usuario.setEmail(email.trim());
+        usuario.setSenha(senha);
+        usuario.setEndereco(endereco);
     }
 
     // Login: procura o usuário com esse e-mail e senha.
