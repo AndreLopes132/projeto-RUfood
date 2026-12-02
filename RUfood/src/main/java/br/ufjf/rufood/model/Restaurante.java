@@ -134,28 +134,6 @@ public class Restaurante extends Usuario implements Avaliavel {
         item.setSecao(secao);
     }
 
-    // Devolve só os itens de uma seção (ex.: "Combos", "Sobremesas").
-    public List<ItemCardapio> getItensDaSecao(String secao) {
-        List<ItemCardapio> resultado = new ArrayList<>();
-        for (ItemCardapio item : cardapio) {
-            if (item.getSecao().equalsIgnoreCase(secao)) {
-                resultado.add(item);
-            }
-        }
-        return resultado;
-    }
-
-    // Devolve os pratos do dia, que aparecem em destaque para o Cliente.
-    public List<ItemCardapio> getPratosDoDia() {
-        List<ItemCardapio> resultado = new ArrayList<>();
-        for (ItemCardapio item : cardapio) {
-            if (item.isEhPratoDoDia()) {
-                resultado.add(item);
-            }
-        }
-        return resultado;
-    }
-
     // Devolve só os itens disponíveis para compra (os únicos que o Cliente pode pôr no pedido).
     public List<ItemCardapio> getItensDisponiveis() {
         List<ItemCardapio> resultado = new ArrayList<>();
@@ -230,10 +208,6 @@ public class Restaurante extends Usuario implements Avaliavel {
             }
         }
         avaliacoes.add(novaAvaliacao);
-    }
-
-    public List<Avaliacao> getAvaliacoes(){
-        return new ArrayList<>(avaliacoes);
     }
 
     @Override

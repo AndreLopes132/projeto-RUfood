@@ -97,20 +97,6 @@ public class Motoboy extends Usuario implements Avaliavel {
         avaliacoes.add(novaAvaliacao);
     }
 
-    public List<Avaliacao> getAvaliacoes(){
-        return new ArrayList<>(avaliacoes);
-    }
-
-    public void assumirEntrega(Pedido pedido) throws ValidacaoException {
-        if (pedido == null) {
-            throw new ValidacaoException("Pedido inválido.");
-        }
-        if (!aceitaPedido(pedido.getFrete(), pedido.getVolume())) {
-            throw new ValidacaoException("Motoboy indisponível ou pedido incompatível com as preferências.");
-        }
-        pedido.atribuirMotoboy(this);
-    }
-
     private void validarPedidoDoMotoboy(Pedido pedido) throws ValidacaoException {
         if (pedido == null || pedido.getMotoboy() == null
                 || !pedido.getMotoboy().getId().equals(this.getId())) {
@@ -126,26 +112,6 @@ public class Motoboy extends Usuario implements Avaliavel {
     public void encerrarEntrega(Pedido pedido, String codigoEntrega) throws ValidacaoException {
         validarPedidoDoMotoboy(pedido);
         pedido.encerrarEntrega(codigoEntrega);
-    }
-
-    public List<Pedido> listarEntregasPorDia(List<Pedido> todosOsPedidos, LocalDate data) throws ValidacaoException {
-        if (data == null) {
-            throw new ValidacaoException("Data inválida.");
-        }
-        List<Pedido> entregasDoDia = new ArrayList<>();
-        if (todosOsPedidos == null) {
-            return entregasDoDia;
-        }
-        for (Pedido p : todosOsPedidos) {
-            if (p.isEntregue()
-                    && p.getMotoboy() != null
-                    && p.getMotoboy().getId().equals(this.getId())
-                    && p.getDataEntrega() != null
-                    && p.getDataEntrega().toLocalDate().equals(data)) {
-                entregasDoDia.add(p);
-            }
-        }
-        return entregasDoDia;
     }
 
     // ===================== ENTREGAS =====================
@@ -180,10 +146,6 @@ public class Motoboy extends Usuario implements Avaliavel {
         throw new ValidacaoException("Entrega nao encontrada.");
     }
 
-    // Devolve uma cópia da lista, para ninguém de fora alterar o histórico de entregas.
-    public List<Entrega> getEntregas() {
-        return new ArrayList<>(entregas);
-    }
     // ===================== EXTRATO =====================
 
     // Soma frete + gorjeta de todas as entregas feitas em um dia.
